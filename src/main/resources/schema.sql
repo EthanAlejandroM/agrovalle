@@ -228,7 +228,7 @@ CREATE TABLE public.pedido_agricultor (
     subtotal_pedido numeric(10,2) NOT NULL
 );
 
-CREATE SEQUENCE public.pedido_agricultor_id_pedido_agricultor_seq"
+CREATE SEQUENCE public.pedido_agricultor_id_pedido_agricultor_seq
     AS integer
     START WITH 1
     INCREMENT BY 1
