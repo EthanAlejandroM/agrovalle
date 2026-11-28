@@ -1,0 +1,14 @@
+spring:
+  datasource:
+    url: ${TEST_DB_URL}
+    driver-class-name: org.postgresql.Driver
+    username: ${TEST_DB_USER:postgres}
+    password: ${TEST_DB_PASSWORD:}
+    hikari:
+      maximum-pool-size: 12
+      connection-init-sql: SET lock_timeout = 30000
+  jpa:
+    hibernate:
+      ddl-auto: ${TEST_DB_DDL:none}
+      naming:
+        physical-strategy: com.agrovalle.config.QuotedAwareNamingStrategy
