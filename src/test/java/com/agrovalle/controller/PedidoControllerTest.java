@@ -1,26 +1,36 @@
 package com.agrovalle.controller;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.agrovalle.dto.request.RealizarPedidoSolicitud;
+import com.agrovalle.dto.response.PaginaRespuesta;
+import com.agrovalle.dto.response.PedidoRecibidoRespuesta;
 import com.agrovalle.dto.response.PedidoRespuesta;
 import com.agrovalle.exception.CarritoVacioException;
+import com.agrovalle.exception.RolAgricultorInvalidoException;
 import com.agrovalle.exception.RolCompradorInvalidoException;
 import com.agrovalle.exception.StockInsuficienteException;
+import com.agrovalle.service.PedidoConsultaService;
 import com.agrovalle.service.PedidoService;
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.http.MediaType;
@@ -34,7 +44,7 @@ import org.springframework.test.web.servlet.ResultActions;
 @WebMvcTest(PedidoController.class)
 @ActiveProfiles("test")
 @AutoConfigureMockMvc(addFilters = false)
-@DisplayName("PedidoController - POST /api/v1/pedidos (HU-19)")
+@DisplayName("PedidoController - POST /api/v1/pedidos y GET /api/v1/pedidos/recibidos (HU-19)")
 class PedidoControllerTest {
 
   private static final String URL = "/api/v1/pedidos";
@@ -45,6 +55,9 @@ class PedidoControllerTest {
 
   @MockitoBean
   private PedidoService pedidoService;
+
+  @MockitoBean
+  private PedidoConsultaService pedidoConsultaService;
 
   private ResultActions enviar(String cuerpo) throws Exception {
     return mockMvc.perform(post(URL)
@@ -169,5 +182,113 @@ class PedidoControllerTest {
     enviar(cuerpo("Calle 5 # 10-20"))
         .andExpect(status().isConflict())
         .andExpect(jsonPath("$.codigo").value("CONFLICTO_CONCURRENCIA"));
+  }
+
+  // ---------------------------------------------------------------------
+  // GET /api/v1/pedidos/recibidos ("Mis pedidos" del agricultor, T-19.14)
+  // ---------------------------------------------------------------------
+
+  private static final String URL_RECIBIDOS = "/api/v1/pedidos/recibidos";
+
+  private ResultActions consultarRecibidos(String parametros) throws Exception {
+    return mockMvc.perform(get(URL_RECIBIDOS + parametros)
+        .principal(new UsernamePasswordAuthenticationToken(CORREO, null)));
+  }
+
+  private static PaginaRespuesta<PedidoRecibidoRespuesta> paginaConUnPedido() {
+    PedidoRecibidoRespuesta pedido = new PedidoRecibidoRespuesta(
+        11, 7, LocalDateTime.of(2026, 11, 28, 10, 0), "PENDIENTE",
+        new BigDecimal("75000.00"), "Calle 5 # 10-20, Cali",
+        List.of(new PedidoRecibidoRespuesta.Item(
+            3, "Tomate chonto", new BigDecimal("30.00"), new BigDecimal("2500.00"),
+            new BigDecimal("75000.00"),
+            List.of(new PedidoRecibidoRespuesta.LoteAsignado(
+                1, "LOTE-001", "Finca El Paraíso, Dagua", new BigDecimal("30.00"))))));
+    return new PaginaRespuesta<>(List.of(pedido), 0, 20, 1, 1);
+  }
+
+  private Pageable pageableEnviado() {
+    ArgumentCaptor<Pageable> captor = ArgumentCaptor.forClass(Pageable.class);
+    verify(pedidoConsultaService).recibidos(eq(CORREO), captor.capture());
+    return captor.getValue();
+  }
+
+  @Test
+  @DisplayName("Mis pedidos: 200 con los pedidos y sus lotes; página 0, tamaño 20, más recientes primero")
+  void listaLosPedidosRecibidos() throws Exception {
+    when(pedidoConsultaService.recibidos(eq(CORREO), any(Pageable.class)))
+        .thenReturn(paginaConUnPedido());
+
+    consultarRecibidos("")
+        .andExpect(status().isOk())
+        .andExpect(header().string("Cache-Control", "no-store"))
+        .andExpect(jsonPath("$.totalElementos").value(1))
+        .andExpect(jsonPath("$.contenido[0].estado").value("PENDIENTE"))
+        .andExpect(jsonPath("$.contenido[0].items[0].lotes[0].codigoLote").value("LOTE-001"))
+        .andExpect(jsonPath("$.contenido[0].items[0].lotes[0].ubicacionLote")
+            .value("Finca El Paraíso, Dagua"));
+
+    Pageable pageable = pageableEnviado();
+    assertEquals(0, pageable.getPageNumber());
+    assertEquals(20, pageable.getPageSize());
+    assertEquals(Sort.by(Sort.Order.desc("fechaCreacion"), Sort.Order.desc("id")),
+        pageable.getSort());
+  }
+
+  @Test
+  @DisplayName("Mis pedidos: acota la página (>= 0) y el tamaño (entre 1 y 100)")
+  void acotaPaginaYTamano() throws Exception {
+    when(pedidoConsultaService.recibidos(eq(CORREO), any(Pageable.class)))
+        .thenReturn(paginaConUnPedido());
+
+    consultarRecibidos("?pagina=-3&tamano=1000").andExpect(status().isOk());
+
+    Pageable pageable = pageableEnviado();
+    assertEquals(0, pageable.getPageNumber());
+    assertEquals(100, pageable.getPageSize());
+  }
+
+  @Test
+  @DisplayName("Mis pedidos: un tamaño de 0 se sube a 1")
+  void tamanoMinimo() throws Exception {
+    when(pedidoConsultaService.recibidos(eq(CORREO), any(Pageable.class)))
+        .thenReturn(paginaConUnPedido());
+
+    consultarRecibidos("?tamano=0").andExpect(status().isOk());
+
+    assertEquals(1, pageableEnviado().getPageSize());
+  }
+
+  @Test
+  @DisplayName("Mis pedidos: el cliente no puede cambiar el orden con ?sort=")
+  void ignoraElOrdenDelCliente() throws Exception {
+    when(pedidoConsultaService.recibidos(eq(CORREO), any(Pageable.class)))
+        .thenReturn(paginaConUnPedido());
+
+    consultarRecibidos("?sort=agricultor.contrasenaHash,asc").andExpect(status().isOk());
+
+    assertEquals(Sort.by(Sort.Order.desc("fechaCreacion"), Sort.Order.desc("id")),
+        pageableEnviado().getSort());
+  }
+
+  @Test
+  @DisplayName("Mis pedidos: un comprador recibe 403 ROL_AGRICULTOR_INVALIDO")
+  void recibidosRechazaComprador() throws Exception {
+    when(pedidoConsultaService.recibidos(eq(CORREO), any(Pageable.class)))
+        .thenThrow(new RolAgricultorInvalidoException("Solo el agricultor puede consultar."));
+
+    consultarRecibidos("")
+        .andExpect(status().isForbidden())
+        .andExpect(jsonPath("$.codigo").value("ROL_AGRICULTOR_INVALIDO"));
+  }
+
+  @Test
+  @DisplayName("Mis pedidos: un parámetro no numérico responde 400 PARAMETRO_INVALIDO")
+  void recibidosRechazaParametroInvalido() throws Exception {
+    consultarRecibidos("?pagina=abc")
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.codigo").value("PARAMETRO_INVALIDO"));
+
+    verifyNoInteractions(pedidoConsultaService);
   }
 }
