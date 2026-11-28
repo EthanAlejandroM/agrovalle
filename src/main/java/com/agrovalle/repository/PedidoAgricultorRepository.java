@@ -4,6 +4,7 @@ import com.agrovalle.entity.PedidoAgricultor;
 import com.agrovalle.enums.EstadoPedido;
 import java.time.LocalDateTime;
 import java.util.List;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
@@ -43,4 +44,6 @@ public interface PedidoAgricultorRepository extends JpaRepository<PedidoAgricult
       @Param("limite") LocalDateTime limite,
       @Param("desdeId") Integer desdeId,
       Pageable pageable);
+
+  Page<PedidoAgricultor> findByAgricultorId(Integer idAgricultor, Pageable pageable);
 }
