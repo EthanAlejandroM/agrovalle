@@ -14,29 +14,14 @@ import com.agrovalle.repository.UsuarioRepository;
 import io.cucumber.java.Before;
 import org.springframework.beans.factory.annotation.Autowired;
 
-
+/**
+ * Deja la base de datos H2 vacía antes de cada escenario para que ninguno
+ * dependa de los datos que dejó otro (el contexto de Spring se comparte).
+ */
 public class Hooks {
 
   @Autowired
   private UsuarioRepository usuarioRepository;
-
-  @Autowired
-  private DetalleLoteRepository detalleLoteRepository;
-
-  @Autowired
-  private EnvioRepository envioRepository;
-
-  @Autowired
-  private PedidoAgricultorRepository pedidoAgricultorRepository;
-
-  @Autowired
-  private DetalleCompraRepository detalleCompraRepository;
-
-  @Autowired
-  private OrdenCompraRepository ordenCompraRepository;
-
-  @Autowired
-  private CarritoRepository carritoRepository;
 
   @Autowired
   private CategoriaProductoRepository categoriaProductoRepository;
@@ -70,20 +55,18 @@ public class Hooks {
 
   @Before
   public void limpiarBaseDeDatos() {
-  
     // Orden inverso a las llaves foráneas (hijos antes que padres).
 
     // Carrito: Carrito tiene cascade ALL + orphanRemoval sobre sus items,
     // así que deleteAll() también borra detalle_carrito.
     carritoRepository.deleteAll();
 
-    // Pedidos (HU-19): envío -> pedido; detalle_lote -> detalle_compra -> orden.
+    // Pedidos (HU-19): detalle_lote -> envío -> pedido -> detalle_compra -> orden.
     detalleLoteRepository.deleteAll();
     envioRepository.deleteAll();
     pedidoAgricultorRepository.deleteAll();
     detalleCompraRepository.deleteAll();
     ordenCompraRepository.deleteAll();
-    carritoRepository.deleteAll();
 
     // Catálogo: trazabilidad -> lote -> producto -> categoría.
     estadoTrazabilidadRepository.deleteAll();
