@@ -178,12 +178,14 @@ Característica: Control de inventario
     Y el inventario del lote de "Cebolla larga" no se modifica
 
   # ------------------------------------------------------------------
-  # Pendiente: la historia pide que el cliente vea la nueva cantidad, pero
-  # aún no existe un endpoint GET para consultar productos y sus lotes.
-  # Se excluye de la ejecución con @pendiente (ver RunCucumberTest).
+  # Vista del comprador: la nueva cantidad se ve en el catálogo
+  # (GET /api/v1/catalogo, HU-20). Antes estaba marcado @pendiente.
   # ------------------------------------------------------------------
 
-  @pendiente
   Escenario: El comprador ve la nueva cantidad disponible después de la actualización
     Cuando actualiza la cantidad disponible del lote de "Tomate chonto" a 350
     Entonces un comprador que consulta el catálogo ve "Tomate chonto" con 350 unidades disponibles
+
+  Escenario: El comprador deja de ver el producto cuando el lote se agota
+    Cuando actualiza la cantidad disponible del lote de "Tomate chonto" a 0
+    Entonces un comprador que consulta el catálogo no ve "Tomate chonto"

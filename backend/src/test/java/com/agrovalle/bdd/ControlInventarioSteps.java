@@ -2,6 +2,8 @@ package com.agrovalle.bdd;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
@@ -16,6 +18,7 @@ import jakarta.persistence.EntityManager;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
@@ -28,13 +31,15 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
  * Pasos de HU-13 (control de inventario). Recorren la API real con MockMvc:
  * registro, inicio de sesión, publicación del producto (POST) y actualización
  * del lote (PATCH /api/v1/productos/{idProducto}/lotes/{idLote}), sobre H2 en
- * memoria.
+ * memoria. La vista del comprador se comprueba con el catálogo (GET
+ * /api/v1/catalogo, HU-20).
  */
 public class ControlInventarioSteps {
 
   private static final String URL_REGISTRO = "/api/v1/auth/register";
   private static final String URL_LOGIN = "/api/v1/auth/login";
   private static final String URL_PRODUCTOS = "/api/v1/productos";
+  private static final String URL_CATALOGO = "/api/v1/catalogo";
   private static final String CONTRASENA = "AgroValle123!";
   private static final int ID_CATEGORIA = 1;
   private static final int ID_INEXISTENTE = 9999;
@@ -259,6 +264,24 @@ public class ControlInventarioSteps {
         "Registros de trazabilidad del lote de " + nombre);
   }
 
+  @Entonces("un comprador que consulta el catálogo ve {string} con {int} unidades disponibles")
+  public void compradorVeCantidadEnCatalogo(String nombre, int cantidad) throws Exception {
+    List<Object> cantidades = JsonPath.read(consultarCatalogoComoComprador(nombre),
+        "$.contenido[?(@.idProducto == " + idProducto(nombre) + ")].cantidadDisponible");
+
+    assertEquals(1, cantidades.size(), "El catálogo no muestra " + nombre + ".");
+    assertEquals(0, new BigDecimal(cantidad).compareTo(new BigDecimal(cantidades.get(0).toString())),
+        "Cantidad que ve el comprador: " + cantidades.get(0));
+  }
+
+  @Entonces("un comprador que consulta el catálogo no ve {string}")
+  public void compradorNoVeEnCatalogo(String nombre) throws Exception {
+    List<Object> coincidencias = JsonPath.read(consultarCatalogoComoComprador(nombre),
+        "$.contenido[?(@.idProducto == " + idProducto(nombre) + ")]");
+
+    assertTrue(coincidencias.isEmpty(), "El catálogo todavía muestra " + nombre + ".");
+  }
+
   @Entonces("el inventario del lote de {string} no se modifica")
   public void comprobarSinCambios(String nombre) {
     Inventario esperado = inventarioEsperado.get(nombre);
@@ -314,6 +337,44 @@ public class ControlInventarioSteps {
     exigirEstado(respuestaLogin, 200, "iniciar sesión");
     tokenAcceso = JsonPath.read(
         respuestaLogin.getResponse().getContentAsString(), "$.accessToken");
+  }
+
+  /**
+   * Registra un comprador nuevo, inicia sesión con él y consulta el catálogo
+   * filtrando por el nombre del producto. No cambia el token del escenario.
+   */
+  private String consultarCatalogoComoComprador(String nombre) throws Exception {
+    String correo = "comprador.catalogo.inventario@agrovalle.test";
+    String registro = """
+        {
+        "nombre": "Comprador BDD catálogo",
+        "ubicacionValle": "Cali",
+        "tipoDocumento": "CC",
+        "documento": "902000009",
+        "telefono": "3001234567",
+        "correo": "%s",
+        "contrasena": "%s",
+        "rol": "COMPRADOR"
+        }
+        """.formatted(correo, CONTRASENA);
+    exigirEstado(mockMvc.perform(post(URL_REGISTRO)
+        .contentType(MediaType.APPLICATION_JSON)
+        .content(registro))
+        .andReturn(), 201, "registrar al comprador");
+
+    MvcResult login = mockMvc.perform(post(URL_LOGIN)
+        .contentType(MediaType.APPLICATION_JSON)
+        .content("{\"correo\": \"%s\", \"contrasena\": \"%s\"}".formatted(correo, CONTRASENA)))
+        .andReturn();
+    exigirEstado(login, 200, "iniciar sesión como comprador");
+    String token = JsonPath.read(login.getResponse().getContentAsString(), "$.accessToken");
+
+    MvcResult catalogo = mockMvc.perform(get(URL_CATALOGO)
+        .param("texto", nombre)
+        .header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
+        .andReturn();
+    exigirEstado(catalogo, 200, "consultar el catálogo");
+    return catalogo.getResponse().getContentAsString();
   }
 
   private void patchearLote(int idProducto, int idLote, String cuerpo) throws Exception {

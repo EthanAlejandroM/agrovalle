@@ -1,5 +1,6 @@
 package com.agrovalle.config;
 
+import com.agrovalle.enums.TipoUsuario;
 import com.agrovalle.repository.UsuarioRepository;
 import com.agrovalle.security.JwtAuthenticationFilter;
 import com.agrovalle.service.JwtService;
@@ -9,6 +10,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -66,6 +68,9 @@ public class SecurityConfig {
             .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
             .requestMatchers("/api/v1/auth/register", "/api/v1/auth/login")
             .permitAll()
+            // HU-20 (V-20.2): el catálogo lo consultan compradores y agricultores.
+            .requestMatchers(HttpMethod.GET, "/api/v1/catalogo")
+            .hasAnyRole(TipoUsuario.COMPRADOR.name(), TipoUsuario.AGRICULTOR.name())
             .anyRequest().authenticated())
         .addFilterBefore(
             jwtAuthenticationFilter,

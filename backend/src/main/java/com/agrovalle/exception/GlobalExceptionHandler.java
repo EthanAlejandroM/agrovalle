@@ -24,8 +24,14 @@ public class GlobalExceptionHandler {
   
   @ExceptionHandler(MethodArgumentNotValidException.class)
   public ResponseEntity<ApiError> manejarValidacion(MethodArgumentNotValidException ex) {
+    // Un error de conversión (p. ej. ?pagina=abc) trae como mensaje la traza
+    // interna de Spring; se reemplaza por un texto legible.
     List<ApiError.ErrorCampo> errores = ex.getBindingResult().getFieldErrors().stream()
-        .map(error -> new ApiError.ErrorCampo(error.getField(), error.getDefaultMessage()))
+        .map(error -> new ApiError.ErrorCampo(
+            error.getField(),
+            error.isBindingFailure()
+                ? "El valor tiene un formato inválido."
+                : error.getDefaultMessage()))
         .toList();
 
     ApiError error = ApiError.of(
