@@ -2,7 +2,7 @@
  
 ## Propósito y enfoque
  
-Las pruebas BDD describen el comportamiento esperado desde el punto de vista de una persona. Los archivos están vinculados a las historias HU-01 (registro de agricultores), HU-11 (registro de compradores), HU-02 (publicación de productos), HU-13 (control de inventario) y HU-18 (gestión del carrito de compras).
+Las pruebas BDD describen el comportamiento esperado desde el punto de vista de una persona. Los archivos están vinculados a las historias HU-01 (registro de agricultores), HU-11 (registro de compradores), HU-02 (publicación de productos), HU-13 (control de inventario), HU-18 (gestión del carrito de compras) y HU-20 (catálogo de productos).
  
 La documentación diferencia los escenarios Gherkin de las pruebas Java de integración que verifican comportamientos relacionados. Así se puede saber qué está expresado como BDD sin sumar pruebas de otra forma como si fueran escenarios `.feature`.
  
@@ -58,45 +58,55 @@ La documentación diferencia los escenarios Gherkin de las pruebas Java de integ
 | HU-18: carrito de compras | El subtotal se recalcula al eliminar un producto | Respuesta HTTP 200, subtotal y total sin el producto eliminado. |
 | HU-18: carrito de compras | El IVA del 5 % se recalcula solo para los productos de la categoría 7 | Respuesta HTTP 200, IVA solo en la línea de categoría 7, y subtotal, IVA y total del carrito correctos. |
 | HU-18: carrito de compras | Eliminar el producto con IVA quita el IVA del total | Respuesta HTTP 200, IVA del carrito en 0 y total igual al subtotal. |
+| HU-13: control de inventario | El comprador ve la nueva cantidad disponible después de la actualización | El catálogo (`GET /api/v1/catalogo`) consultado por un comprador muestra la cantidad nueva. |
+| HU-13: control de inventario | El comprador deja de ver el producto cuando el lote se agota | El catálogo ya no muestra el producto. |
+| HU-20: catálogo de productos | El comprador ve el listado de productos con stock y sus datos | Respuesta HTTP 200 con `Cache-Control: no-store`; cada producto trae nombre, categoría, precio, unidad, municipio, cantidad disponible y nombre del agricultor; sin datos sensibles; `puedeComprar` en `true`. |
+| HU-20: catálogo de productos | El agricultor ve el catálogo de todos los agricultores pero no puede comprar | Respuesta HTTP 200 con los productos de otros agricultores y `puedeComprar` en `false`. |
+| HU-20: catálogo de productos | El agricultor que intenta agregar un producto al carrito es rechazado | Respuesta HTTP 403 y código `ROL_COMPRADOR_INVALIDO`. |
+| HU-20: catálogo de productos | El comprador ve la cantidad que el agricultor acaba de actualizar | El catálogo muestra la cantidad nueva del lote. |
+| HU-20: catálogo de productos | Un producto agotado desaparece y uno reabastecido reaparece (2 escenarios) | El producto deja de aparecer con el lote en 0 y vuelve con la cantidad repuesta. |
+| HU-20: catálogo de productos | Filtrar por categoría, municipio y texto (esquema con 5 ejemplos) | Respuesta HTTP 200 solo con los productos que coinciden; mayúsculas y espacios en los extremos no importan. |
+| HU-20: catálogo de productos | Los comodines de búsqueda se toman como texto | `texto=%` no devuelve todo el catálogo. |
+| HU-20: catálogo de productos | Si ningún producto coincide el catálogo llega vacío | Respuesta HTTP 200 con lista vacía. |
+| HU-20: catálogo de productos | Ordenar por precio y paginar (2 escenarios) | Orden pedido y datos de paginación (`totalElementos`, `totalPaginas`) correctos. |
+| HU-20: catálogo de productos | Rechazar parámetros inválidos (esquema con 5 ejemplos) | Respuesta HTTP 400 y código `VALIDACION_FALLIDA`. |
+| HU-20: catálogo de productos | Rechazar el filtro por una categoría que no existe | Respuesta HTTP 404 y código `CATEGORIA_NO_ENCONTRADA`. |
+| HU-20: catálogo de productos | Rechazar la consulta sin sesión o con un token JWT inválido (2 escenarios) | Respuesta HTTP 401. |
  
 Los tres casos de HU-01 y HU-11 cubren el registro exitoso, el rechazo de un documento duplicado y el rechazo de un documento inválido.
  
 El feature de HU-18 usa un bloque `Antecedentes` común a todos sus escenarios: existe la categoría «Hortalizas», un agricultor que publica productos y un comprador con sesión iniciada, con «Tomate chonto» (2 × 2000) y «Cebolla larga» (3 × 500) en el carrito. El estado inicial es subtotal 5500, IVA 0 y total 5500.
  
-> [!IMPORTANT]
-> **HU-13 tiene un escenario pendiente:** «El comprador ve la nueva cantidad disponible después de la actualización».
->
-> - **Por qué está pendiente:** el criterio de aceptación de la historia pide que el cliente vea la nueva cantidad, pero todavía no existe un endpoint `GET` para consultar productos y sus lotes. HU-04 y HU-15 solo definen filtros sobre un listado que ninguna historia crea.
-> - **Cómo se excluye:** el escenario lleva el tag `@pendiente` y `RunCucumberTest` lo omite (`not @pendiente`). Su último paso aún no tiene definición en Java.
-> - **Qué se verifica hoy:** el efecto de la actualización sobre el inventario se comprueba contra la base de datos (`LoteProduccionRepository` y trazabilidad), no desde la perspectiva del comprador.
-> - **Cómo retomarlo:** cuando exista la consulta, se implementa el paso «un comprador que consulta el catálogo ve … con … unidades disponibles» en `ControlInventarioSteps.java` y se retira el tag `@pendiente`.
+> [!NOTE]
+> **El escenario pendiente de HU-13 ya se ejecuta (HU-20, T-20.7).** «El comprador ve la nueva cantidad disponible después de la actualización» estaba marcado `@pendiente` porque no existía una consulta de productos. Con `GET /api/v1/catalogo` se implementó su paso en `ControlInventarioSteps.java`, se retiró el tag y se agregó el caso del lote agotado. `RunCucumberTest` conserva el filtro `not @pendiente` para futuros escenarios que dependan de algo aún no construido.
  
 > [!NOTE]
 > **HU-19 (realizar pedido) y la confirmación de pago o liberación de reserva aún no tienen escenarios `.feature`.** Se cubren con pruebas unitarias (`PedidoServiceTest` y `PedidoEstadoServiceTest`). Las tablas de pedido ya se limpian en `Hooks`, de modo que agregar su feature BDD no exigirá cambiar el aislamiento entre escenarios.
  
-Archivos: [controlInventarioBDD.feature](https://github.com/EthanAlejandroM/agrovalle/blob/develop/src/test/resources/features/controlInventarioBDD.feature), [publicacionProductosBDD.feature](https://github.com/EthanAlejandroM/agrovalle/blob/develop/src/test/resources/features/publicacionProductosBDD.feature), [registroAgricultoresBDD.feature](https://github.com/EthanAlejandroM/agrovalle/blob/develop/src/test/resources/features/registroAgricultoresBDD.feature), [registroCompradoresBDD.feature](https://github.com/EthanAlejandroM/agrovalle/blob/develop/src/test/resources/features/registroCompradoresBDD.feature) y el feature de gestión del carrito de compras (HU-18) en la misma carpeta `src/test/resources/features`.
+Archivos: [controlInventarioBDD.feature](https://github.com/EthanAlejandroM/agrovalle/blob/develop/backend/src/test/resources/features/controlInventarioBDD.feature), [publicacionProductosBDD.feature](https://github.com/EthanAlejandroM/agrovalle/blob/develop/backend/src/test/resources/features/publicacionProductosBDD.feature), [registroAgricultoresBDD.feature](https://github.com/EthanAlejandroM/agrovalle/blob/develop/backend/src/test/resources/features/registroAgricultoresBDD.feature), [registroCompradoresBDD.feature](https://github.com/EthanAlejandroM/agrovalle/blob/develop/backend/src/test/resources/features/registroCompradoresBDD.feature) y el feature de gestión del carrito de compras (HU-18) en la misma carpeta `backend/src/test/resources/features`.
  
 ## Cómo se implementan
  
-- [RegistroUsuarioSteps.java](https://github.com/EthanAlejandroM/agrovalle/blob/develop/src/test/java/com/agrovalle/bdd/RegistroUsuarioSteps.java) enlaza los pasos en español con acciones y comprobaciones Java. Envía solicitudes `POST` a `/api/v1/auth/register` por medio de `MockMvc` y consulta `UsuarioRepository` para verificar persistencia o duplicados.
-- [CucumberSpringConfiguration.java](https://github.com/EthanAlejandroM/agrovalle/blob/develop/src/test/java/com/agrovalle/bdd/CucumberSpringConfiguration.java) integra los escenarios con Spring Boot y configura `MockMvc`.
-- [PublicacionProductoSteps.java](https://github.com/EthanAlejandroM/agrovalle/blob/develop/src/test/java/com/agrovalle/bdd/PublicacionProductoSteps.java) implementa los pasos de HU-02. Registra un usuario, inicia sesión en `/api/v1/auth/login` para obtener el JWT y publica en `POST /api/v1/productos` con `Authorization: Bearer`. Verifica en `ProductoRepository`, `LoteProduccionRepository` y `EstadoTrazabilidadRepository` lo que quedó guardado.
-- [ControlInventarioSteps.java](https://github.com/EthanAlejandroM/agrovalle/blob/develop/src/test/java/com/agrovalle/bdd/ControlInventarioSteps.java) implementa los pasos de HU-13. Registra y autentica usuarios, publica el producto con `POST /api/v1/productos` y actualiza el lote con `PATCH /api/v1/productos/{idProducto}/lotes/{idLote}` usando `Authorization: Bearer`. Verifica en `LoteProduccionRepository` las cantidades guardadas y, con una consulta JPQL, el último estado y el número de registros de trazabilidad del lote. Es independiente de `PublicacionProductoSteps` (token y respuesta propios) y usa redacciones de pasos distintas para evitar definiciones duplicadas en Cucumber.
-- [CarritoSteps.java](https://github.com/EthanAlejandroM/agrovalle/blob/develop/src/test/java/com/agrovalle/bdd/CarritoSteps.java) implementa los pasos de HU-18. Registra y autentica a un agricultor y a un comprador, publica los productos con `POST /api/v1/productos`, arma el carrito con `POST /api/v1/carrito/items` y ejecuta las operaciones `PUT /api/v1/carrito/items/{idProducto}`, `DELETE /api/v1/carrito/items/{idProducto}`, `DELETE /api/v1/carrito` y `GET /api/v1/carrito`. Detalles de diseño:
+- [RegistroUsuarioSteps.java](https://github.com/EthanAlejandroM/agrovalle/blob/develop/backend/src/test/java/com/agrovalle/bdd/RegistroUsuarioSteps.java) enlaza los pasos en español con acciones y comprobaciones Java. Envía solicitudes `POST` a `/api/v1/auth/register` por medio de `MockMvc` y consulta `UsuarioRepository` para verificar persistencia o duplicados.
+- [CucumberSpringConfiguration.java](https://github.com/EthanAlejandroM/agrovalle/blob/develop/backend/src/test/java/com/agrovalle/bdd/CucumberSpringConfiguration.java) integra los escenarios con Spring Boot y configura `MockMvc`.
+- [PublicacionProductoSteps.java](https://github.com/EthanAlejandroM/agrovalle/blob/develop/backend/src/test/java/com/agrovalle/bdd/PublicacionProductoSteps.java) implementa los pasos de HU-02. Registra un usuario, inicia sesión en `/api/v1/auth/login` para obtener el JWT y publica en `POST /api/v1/productos` con `Authorization: Bearer`. Verifica en `ProductoRepository`, `LoteProduccionRepository` y `EstadoTrazabilidadRepository` lo que quedó guardado.
+- [ControlInventarioSteps.java](https://github.com/EthanAlejandroM/agrovalle/blob/develop/backend/src/test/java/com/agrovalle/bdd/ControlInventarioSteps.java) implementa los pasos de HU-13. Registra y autentica usuarios, publica el producto con `POST /api/v1/productos` y actualiza el lote con `PATCH /api/v1/productos/{idProducto}/lotes/{idLote}` usando `Authorization: Bearer`. Verifica en `LoteProduccionRepository` las cantidades guardadas y, con una consulta JPQL, el último estado y el número de registros de trazabilidad del lote. Es independiente de `PublicacionProductoSteps` (token y respuesta propios) y usa redacciones de pasos distintas para evitar definiciones duplicadas en Cucumber.
+- [CarritoSteps.java](https://github.com/EthanAlejandroM/agrovalle/blob/develop/backend/src/test/java/com/agrovalle/bdd/CarritoSteps.java) implementa los pasos de HU-18. Registra y autentica a un agricultor y a un comprador, publica los productos con `POST /api/v1/productos`, arma el carrito con `POST /api/v1/carrito/items` y ejecuta las operaciones `PUT /api/v1/carrito/items/{idProducto}`, `DELETE /api/v1/carrito/items/{idProducto}`, `DELETE /api/v1/carrito` y `GET /api/v1/carrito`. Detalles de diseño:
   - Cada petición del paso `Cuando` se envía con el token que indique el escenario: el del comprador por defecto, ninguno, uno inválido o el del agricultor.
   - La comprobación «el carrito del comprador queda sin cambios» consulta siempre el carrito con la sesión del comprador y lo compara con el estado inicial registrado en el `Antecedentes`.
   - Los importes se expresan como enteros porque el analizador de números de Cucumber depende del idioma del feature. Los redondeos con decimales no están cubiertos por estos escenarios.
   - Como las demás clases de pasos, usa textos propios para no duplicar definiciones (Cucumber falla si dos pasos tienen el mismo texto).
-- [BddSecurityConfig.java](https://github.com/EthanAlejandroM/agrovalle/blob/develop/src/test/java/com/agrovalle/bdd/BddSecurityConfig.java) replica la cadena de `SecurityConfig` (que no se carga con el perfil `test`) para que el JWT se exija de verdad en las pruebas BDD. Si cambia `SecurityConfig`, debe actualizarse también.
-- [CategoriaProductoFabrica.java](https://github.com/EthanAlejandroM/agrovalle/blob/develop/src/test/java/com/agrovalle/entity/CategoriaProductoFabrica.java) crea categorías de prueba, ya que `CategoriaProducto` tiene constructor `protected`.
-- [Hooks.java](https://github.com/EthanAlejandroM/agrovalle/blob/develop/src/test/java/com/agrovalle/bdd/Hooks.java) vacía las tablas antes de cada escenario para aislar sus datos. Borra en orden inverso a las llaves foráneas (primero las tablas hijas y al final `usuario`):
+- [CatalogoSteps.java](https://github.com/EthanAlejandroM/agrovalle/blob/develop/backend/src/test/java/com/agrovalle/bdd/CatalogoSteps.java) implementa los pasos de HU-20. Registra y autentica a dos agricultores de municipios distintos y a un comprador, publica productos, cambia el stock con el `PATCH` de HU-13 y consulta `GET /api/v1/catalogo`. Los parámetros de consulta se escriben en el feature como `clave=valor&clave=valor` y se envían con `param(...)`, sin codificar, para poder probar valores como `%`. La comprobación de datos sensibles revisa los nombres de los campos y que el correo y el documento de los agricultores no aparezcan en ninguna parte del JSON. Reutiliza de `CarritoSteps` el paso que crea categorías con identificador fijo.
+- [BddSecurityConfig.java](https://github.com/EthanAlejandroM/agrovalle/blob/develop/backend/src/test/java/com/agrovalle/bdd/BddSecurityConfig.java) replica la cadena de `SecurityConfig` (que no se carga con el perfil `test`) para que el JWT se exija de verdad en las pruebas BDD. Si cambia `SecurityConfig`, debe actualizarse también.
+- [CategoriaProductoFabrica.java](https://github.com/EthanAlejandroM/agrovalle/blob/develop/backend/src/test/java/com/agrovalle/entity/CategoriaProductoFabrica.java) crea categorías de prueba, ya que `CategoriaProducto` tiene constructor `protected`.
+- [Hooks.java](https://github.com/EthanAlejandroM/agrovalle/blob/develop/backend/src/test/java/com/agrovalle/bdd/Hooks.java) vacía las tablas antes de cada escenario para aislar sus datos. Borra en orden inverso a las llaves foráneas (primero las tablas hijas y al final `usuario`):
   1. `carrito` (con `detalle_carrito`, que se elimina por cascada).
   2. Pedidos: `detalle_lote`, `envio`, `pedido_agricultor`, `detalle_compra` y `orden_compra`.
   3. Catálogo: `estado_trazabilidad`, `lote_produccion`, `producto` y `categoria_producto`.
   4. `usuario`.
-- [RunCucumberTest.java](https://github.com/EthanAlejandroM/agrovalle/blob/develop/src/test/java/com/agrovalle/bdd/RunCucumberTest.java) define una suite JUnit Platform que incluye el motor `cucumber`, busca las definiciones en `com.agrovalle.bdd`, excluye los escenarios con el tag `@pendiente` y configura los reportes `pretty`, `summary` y `target/cucumber-reports/cucumber.html`.
-- [application.yml de pruebas](https://github.com/EthanAlejandroM/agrovalle/blob/develop/src/test/resources/application.yml) configura H2 en memoria en modo de compatibilidad PostgreSQL. Las credenciales se leen de `DB_USERNAME` y `DB_PASSWORD`.
-En [pom.xml](https://github.com/EthanAlejandroM/agrovalle/blob/develop/pom.xml) se declaran Java 17, Cucumber 7.20.1 (`cucumber-java`, `cucumber-junit-platform-engine` y `cucumber-spring`), JUnit Platform Suite y Maven Surefire 3.5.4.
+- [RunCucumberTest.java](https://github.com/EthanAlejandroM/agrovalle/blob/develop/backend/src/test/java/com/agrovalle/bdd/RunCucumberTest.java) define una suite JUnit Platform que incluye el motor `cucumber`, busca las definiciones en `com.agrovalle.bdd`, excluye los escenarios con el tag `@pendiente` y configura los reportes `pretty`, `summary` y `backend/target/cucumber-reports/cucumber.html`.
+- [application.yml de pruebas](https://github.com/EthanAlejandroM/agrovalle/blob/develop/backend/src/test/resources/application.yml) configura H2 en memoria en modo de compatibilidad PostgreSQL. Las credenciales se leen de `DB_USERNAME` y `DB_PASSWORD`.
+En [pom.xml](https://github.com/EthanAlejandroM/agrovalle/blob/develop/backend/pom.xml) se declaran Java 17, Cucumber 7.20.1 (`cucumber-java`, `cucumber-junit-platform-engine` y `cucumber-spring`), JUnit Platform Suite y Maven Surefire 3.5.4.
  
 ## Aislamiento entre escenarios (`Hooks`)
  
@@ -107,7 +117,7 @@ El contexto de Spring y la base H2 se comparten entre todos los escenarios, por 
 - **Cómo diagnosticarlo:** si `mvn test` falla en `Hooks.limpiarBaseDeDatos` con `Referential integrity constraint violation`, el nombre de la restricción indica qué tabla hija falta limpiar.
 ## Ejecución
  
-El workflow de GitHub Actions prepara Temurin Java 17 y define las variables de H2. Desde la raíz del repositorio, su ejecución de pruebas es:
+El workflow de GitHub Actions prepara Temurin Java 17 y define las variables de H2. Desde la carpeta `backend/`, su ejecución de pruebas es:
  
 ```bash
 mvn --batch-mode --no-transfer-progress verify
@@ -119,9 +129,9 @@ Para ejecutar de forma local la suite Cucumber desde Maven, se puede usar el run
 mvn -Dtest=RunCucumberTest test
 ```
  
-CI también ejecuta `mvn --batch-mode --no-transfer-progress checkstyle:check`. Los reportes de Surefire se guardan en `target/surefire-reports/`; la suite configura el reporte HTML de Cucumber en `target/cucumber-reports/cucumber.html`. El workflow publica los resultados de Surefire y JaCoCo como el artefacto `ci-reports`.
+CI también ejecuta `mvn --batch-mode --no-transfer-progress checkstyle:check`. Los reportes de Surefire se guardan en `backend/target/surefire-reports/`; la suite configura el reporte HTML de Cucumber en `backend/target/cucumber-reports/cucumber.html`. El workflow publica los resultados de Surefire y JaCoCo como el artefacto `ci-reports`.
  
 ## Referencias del repositorio
  
-Esta revisión corresponde a la rama [`develop`](https://github.com/EthanAlejandroM/agrovalle/tree/develop), especialmente a `src/test/resources/features`, `src/test/java/com/agrovalle/bdd`, `pom.xml` y `.github/workflows/ci.yml`.
+Esta revisión corresponde a la rama [`develop`](https://github.com/EthanAlejandroM/agrovalle/tree/develop), especialmente a `backend/src/test/resources/features`, `backend/src/test/java/com/agrovalle/bdd`, `backend/pom.xml` y `.github/workflows/ci.yml`.
  
