@@ -2,7 +2,7 @@ import { useNavigate } from "react-router-dom";
 
 import { clearToken, getSession } from "../utils/session";
 
-// Pantalla provisional posterior al login (el "Inicio" del mockup se desarrolla después).
+// Pantalla provisional del inicio para compradores (se desarrolla después).
 function HomePage() {
     const navigate = useNavigate();
     const session = getSession();
