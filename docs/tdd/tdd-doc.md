@@ -69,13 +69,13 @@ El workflow de GitHub Actions configura Temurin Java 17 y ejecuta el ciclo Maven
 mvn --batch-mode --no-transfer-progress verify
 ```
  
-Para ejecutar solo las clases TDD/JUnit de esta ruta, sin seleccionar `RunCucumberTest`, se puede usar desde la raíz del repositorio:
+Para ejecutar solo las clases TDD/JUnit de esta ruta, sin seleccionar `RunCucumberTest`, se puede usar desde la carpeta `backend/`:
  
 ```bash
 mvn "-Dtest=Registro*Test,UsuarioRepositoryTest,UsuarioService*Test,UsuarioController*Test,CarritoServiceTest" test
 ```
  
-Las pruebas de integración necesitan las variables referenciadas por `src/test/resources/application.yml`. En PowerShell:
+Las pruebas de integración necesitan las variables referenciadas por `backend/src/test/resources/application.yml`. En PowerShell:
  
 ```powershell
 $env:DB_USERNAME = 'ci_user'
@@ -89,12 +89,12 @@ Para ejecutar únicamente las pruebas del carrito (no requieren las variables de
 mvn "-Dtest=CarritoServiceTest" test
 ```
  
-El proyecto usa Surefire 3.5.4. Los resultados se generan en `target/surefire-reports/`; las clases `@Nested` de `CarritoServiceTest` aparecen con nombres como `CarritoServiceTest$Agregar`. JaCoCo genera su reporte durante `verify` y el `pom.xml` exige un mínimo de 60 % tanto en instrucciones como en ramas para el bundle completo. El control se ejecuta durante `verify`; `mvn test` por sí solo corre las pruebas pero no llega a ese gate. GitHub Actions publica los reportes Surefire y JaCoCo en el artefacto `ci-reports`.
+El proyecto usa Surefire 3.5.4. Los resultados se generan en `backend/target/surefire-reports/`; las clases `@Nested` de `CarritoServiceTest` aparecen con nombres como `CarritoServiceTest$Agregar`. JaCoCo genera su reporte durante `verify` y el `backend/pom.xml` exige un mínimo de 60 % tanto en instrucciones como en ramas para el bundle completo. El control se ejecuta durante `verify`; `mvn test` por sí solo corre las pruebas pero no llega a ese gate. GitHub Actions publica los reportes Surefire y JaCoCo en el artefacto `ci-reports`.
  
 ## Archivos
  
-- [pom.xml](https://github.com/EthanAlejandroM/agrovalle/blob/develop/pom.xml)
+- [pom.xml](https://github.com/EthanAlejandroM/agrovalle/blob/develop/backend/pom.xml)
 - [Workflow de CI](https://github.com/EthanAlejandroM/agrovalle/blob/develop/.github/workflows/ci.yml)
-- [Configuración de pruebas](https://github.com/EthanAlejandroM/agrovalle/blob/develop/src/test/resources/application.yml)
-- [CarritoServiceTest](https://github.com/EthanAlejandroM/agrovalle/blob/develop/src/test/java/com/agrovalle/service/CarritoServiceTest.java)
+- [Configuración de pruebas](https://github.com/EthanAlejandroM/agrovalle/blob/develop/backend/src/test/resources/application.yml)
+- [CarritoServiceTest](https://github.com/EthanAlejandroM/agrovalle/blob/develop/backend/src/test/java/com/agrovalle/service/CarritoServiceTest.java)
  
