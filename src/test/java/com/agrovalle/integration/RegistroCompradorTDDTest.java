@@ -15,19 +15,22 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
-import org.springframework.test.context.ActiveProfiles;
 import org.springframework.http.MediaType;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
+
 import com.agrovalle.config.TestSecurityConfig;
 import com.agrovalle.entity.Usuario;
 import com.agrovalle.enums.TipoUsuario;
 import com.agrovalle.repository.UsuarioRepository;
 
 /**
- * Traducción a JUnit 5 del escenario BDD de HU-11 (Registro de Clientes/Compradores).
- * Recorre Controller -> Service -> Repository -> base de datos de pruebas (H2).
- * Cada prueba se revierte al terminar (@Transactional), por lo que no se contaminan entre sí.
+ * Pruebas de integración de HU-11 (Registro de Compradores).
+ * Recorre Controller -> Service -> Repository -> base de datos H2.
+ *
+ * Las verificaciones se hacen por documento para que los registros que
+ * puedan existir por otros tests no alteren los resultados de esta clase.
  */
 @SpringBootTest
 @ActiveProfiles("test")
@@ -60,123 +63,141 @@ class RegistroCompradorTDDTest {
         """.formatted(nombre, documento, documento, rol);
   }
 
+  /**
+   * Devuelve únicamente los usuarios asociados al documento de este escenario.
+   * Evita depender del total de registros que haya en la base de datos de pruebas.
+   */
+  private List<Usuario> usuariosConDocumento(String documento) {
+    return usuarioRepository.findAll().stream()
+        .filter(usuario -> documento.equals(usuario.getDocumento()))
+        .toList();
+  }
+
   @Test
   @DisplayName("Escenario 1: registro válido responde 201 y persiste el comprador")
   void registroValidoDebePersistirComprador() throws Exception {
-    // Given: el usuario ingresa a /api/v1/auth/register y el documento no existe aún
-    assertFalse(usuarioRepository.existsByDocumento("5550001112"));
+    String documento = "5550001112";
 
-    // When: envía nombre, ubicación del Valle y un documento válido con rol COMPRADOR
+    // Given: el documento no está registrado.
+    assertFalse(usuarioRepository.existsByDocumento(documento));
+
+    // When: envía los datos con rol COMPRADOR.
     mockMvc.perform(post(URL)
         .contentType(MediaType.APPLICATION_JSON)
-        .content(solicitud("Restaurante El Trapiche", "5550001112", "COMPRADOR")))
-
-        // Then: el sistema responde 201 Created con el id del recurso creado
+        .content(solicitud("Restaurante El Trapiche", documento, "COMPRADOR")))
+        // Then: responde 201 Created con el id y el rol.
         .andExpect(status().isCreated())
         .andExpect(jsonPath("$.id").isNumber())
         .andExpect(jsonPath("$.rol").value("COMPRADOR"));
 
-    // And: el registro persiste con rol COMPRADOR y los datos enviados
-    List<Usuario> usuarios = usuarioRepository.findAll();
+    // And: se persiste exactamente el comprador de este escenario.
+    List<Usuario> usuarios = usuariosConDocumento(documento);
     assertEquals(1, usuarios.size());
 
     Usuario guardado = usuarios.get(0);
     assertEquals("Restaurante El Trapiche", guardado.getNombre());
     assertEquals("Cali", guardado.getUbicacionValle());
-    assertEquals("5550001112", guardado.getDocumento());
+    assertEquals(documento, guardado.getDocumento());
     assertEquals(TipoUsuario.COMPRADOR, guardado.getRol());
     assertEquals(LocalDate.now(), guardado.getFechaRegistro());
   }
 
   @Test
-  @DisplayName("Escenario 2: documento ya registrado responde 409 y no crea otro registro")
+  @DisplayName("Escenario 2: documento duplicado responde 409 y no crea otro registro")
   void documentoDuplicadoNoDebeCrearSegundoRegistro() throws Exception {
-    // Given: ya existe un comprador registrado con ese documento
+    String documento = "5550002223";
+
+    // Given: existe un comprador con ese documento.
     mockMvc.perform(post(URL)
         .contentType(MediaType.APPLICATION_JSON)
-        .content(solicitud("Tienda La Esquina", "5550002223", "COMPRADOR")))
+        .content(solicitud("Tienda La Esquina", documento, "COMPRADOR")))
         .andExpect(status().isCreated());
 
-    // When: otro usuario intenta registrarse con el mismo documento
+    // When: otra persona intenta usar el mismo documento.
     mockMvc.perform(post(URL)
         .contentType(MediaType.APPLICATION_JSON)
-        .content(solicitud("Otra Persona", "5550002223", "COMPRADOR")))
-
-        // Then: el sistema responde 409 Conflict con un error estructurado
+        .content(solicitud("Otra Persona", documento, "COMPRADOR")))
+        // Then: responde 409 Conflict.
         .andExpect(status().isConflict())
         .andExpect(jsonPath("$.codigo").value("DOCUMENTO_DUPLICADO"));
 
-    // And: sigue existiendo un único registro y es el original
-    List<Usuario> usuarios = usuarioRepository.findAll();
+    // And: continúa existiendo un único registro para ese documento.
+    List<Usuario> usuarios = usuariosConDocumento(documento);
     assertEquals(1, usuarios.size());
     assertEquals("Tienda La Esquina", usuarios.get(0).getNombre());
   }
 
   @Test
-  @DisplayName("Escenario 3: documento con formato inválido responde 400 y no persiste nada")
+  @DisplayName("Escenario 3: documento inválido responde 400 y no lo persiste")
   void documentoInvalidoNoDebePersistir() throws Exception {
-    // Given: el usuario ingresa a /api/v1/auth/register
-    // When: envía un documento con formato inválido 
+    String documentoInvalido = "555-000";
+
+    // When: envía un documento con formato inválido.
     mockMvc.perform(post(URL)
         .contentType(MediaType.APPLICATION_JSON)
-        .content(solicitud("Nicolle", "555-000", "COMPRADOR")))
-
-        // Then: el sistema responde 400 Bad Request indicando el campo documento
+        .content(solicitud("Nicolle", documentoInvalido, "COMPRADOR")))
+        // Then: responde 400 e identifica el campo documento.
         .andExpect(status().isBadRequest())
         .andExpect(jsonPath("$.codigo").value("VALIDACION_FALLIDA"))
         .andExpect(jsonPath("$.errores[?(@.campo == 'documento')]").isNotEmpty());
 
-    // And: no se guarda ningún registro
-    assertTrue(usuarioRepository.findAll().isEmpty());
+    // And: verifica específicamente que el documento inválido no se guardó.
+    assertFalse(usuarioRepository.existsByDocumento(documentoInvalido));
+    assertTrue(usuariosConDocumento(documentoInvalido).isEmpty());
   }
 
   @Test
   @DisplayName("Escenario 4: ambos roles se registran desde el mismo endpoint")
   void ambosRolesSeRegistranDesdeElMismoEndpoint() throws Exception {
-    // Given: el mismo endpoint /api/v1/auth/register sirve a agricultores y compradores
-    // When: se registra un AGRICULTOR y un COMPRADOR con documentos distintos
+    String documentoAgricultor = "7770001";
+    String documentoComprador = "7770002";
+
+    // When: se registra un AGRICULTOR.
     mockMvc.perform(post(URL)
         .contentType(MediaType.APPLICATION_JSON)
-        .content(solicitud("Finca Dagua", "7770001", "AGRICULTOR")))
-            
-        // Then: ambos responden 201 Created
+        .content(solicitud("Finca Dagua", documentoAgricultor, "AGRICULTOR")))
         .andExpect(status().isCreated())
         .andExpect(jsonPath("$.rol").value("AGRICULTOR"));
 
+    // And: se registra un COMPRADOR.
     mockMvc.perform(post(URL)
         .contentType(MediaType.APPLICATION_JSON)
-        .content(solicitud("Restaurante Cali", "7770002", "COMPRADOR")))
+        .content(solicitud("Restaurante Cali", documentoComprador, "COMPRADOR")))
         .andExpect(status().isCreated())
         .andExpect(jsonPath("$.rol").value("COMPRADOR"));
 
-    // And: cada uno persiste con su rol correspondiente
-    List<Usuario> usuarios = usuarioRepository.findAll();
-    assertEquals(2, usuarios.size());
-    assertTrue(usuarios.stream().anyMatch(
-        u -> "7770001".equals(u.getDocumento()) && u.getRol() == TipoUsuario.AGRICULTOR));
-    assertTrue(usuarios.stream().anyMatch(
-        u -> "7770002".equals(u.getDocumento()) && u.getRol() == TipoUsuario.COMPRADOR));
+    // Then: ambos documentos tienen exactamente un usuario con el rol correcto.
+    List<Usuario> agricultores = usuariosConDocumento(documentoAgricultor);
+    List<Usuario> compradores = usuariosConDocumento(documentoComprador);
+
+    assertEquals(1, agricultores.size());
+    assertEquals(TipoUsuario.AGRICULTOR, agricultores.get(0).getRol());
+
+    assertEquals(1, compradores.size());
+    assertEquals(TipoUsuario.COMPRADOR, compradores.get(0).getRol());
   }
 
   @Test
-  @DisplayName("Escenario 5: un documento ya usado por un agricultor no puede ser comprador")
+  @DisplayName("Escenario 5: un documento de agricultor no puede registrarse como comprador")
   void documentoDeAgricultorNoPuedeRegistrarseComoComprador() throws Exception {
-    // Given: existe un agricultor registrado con un documento
+    String documento = "8880001";
+
+    // Given: existe un agricultor con ese documento.
     mockMvc.perform(post(URL)
         .contentType(MediaType.APPLICATION_JSON)
-        .content(solicitud("Finca Dagua", "8880001", "AGRICULTOR")))
+        .content(solicitud("Finca Dagua", documento, "AGRICULTOR")))
         .andExpect(status().isCreated());
 
-    // When: el mismo documento intenta registrarse con rol COMPRADOR
+    // When: intenta registrarse con el mismo documento como COMPRADOR.
     mockMvc.perform(post(URL)
         .contentType(MediaType.APPLICATION_JSON)
-        .content(solicitud("Finca Dagua", "8880001", "COMPRADOR")))
-        // Then: el sistema responde 409 Conflict, porque el documento es único por usuario
+        .content(solicitud("Finca Dagua", documento, "COMPRADOR")))
+        // Then: responde 409 porque el documento ya pertenece a un usuario.
         .andExpect(status().isConflict())
         .andExpect(jsonPath("$.codigo").value("DOCUMENTO_DUPLICADO"));
 
-    // And: el usuario original conserva su rol de AGRICULTOR
-    List<Usuario> usuarios = usuarioRepository.findAll();
+    // And: el usuario original conserva su rol de AGRICULTOR.
+    List<Usuario> usuarios = usuariosConDocumento(documento);
     assertEquals(1, usuarios.size());
     assertEquals(TipoUsuario.AGRICULTOR, usuarios.get(0).getRol());
   }

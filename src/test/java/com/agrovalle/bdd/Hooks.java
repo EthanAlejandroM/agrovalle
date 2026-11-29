@@ -1,3 +1,4 @@
+
 package com.agrovalle.bdd;
 
 import com.agrovalle.repository.CarritoRepository;
@@ -11,20 +12,14 @@ import com.agrovalle.repository.OrdenCompraRepository;
 import com.agrovalle.repository.PedidoAgricultorRepository;
 import com.agrovalle.repository.ProductoRepository;
 import com.agrovalle.repository.UsuarioRepository;
+import io.cucumber.java.After;
 import io.cucumber.java.Before;
 import org.springframework.beans.factory.annotation.Autowired;
 
-/**
- * Deja la base de datos H2 vacía antes de cada escenario para que ninguno
- * dependa de los datos que dejó otro (el contexto de Spring se comparte).
- */
 public class Hooks {
 
   @Autowired
   private UsuarioRepository usuarioRepository;
-
-  @Autowired
-  private CarritoRepository carritoRepository;
 
   @Autowired
   private DetalleLoteRepository detalleLoteRepository;
@@ -42,6 +37,9 @@ public class Hooks {
   private OrdenCompraRepository ordenCompraRepository;
 
   @Autowired
+  private CarritoRepository carritoRepository;
+
+  @Autowired
   private CategoriaProductoRepository categoriaProductoRepository;
 
   @Autowired
@@ -57,9 +55,10 @@ public class Hooks {
   public void limpiarBaseDeDatos() {
 
     // Carrito: eliminar antes que los productos y usuarios.
+    // Tiene cascade ALL + orphanRemoval sobre sus detalles.
     carritoRepository.deleteAll();
 
-    // Pedidos HU-19: eliminar primero las entidades dependientes.
+    // Pedidos: eliminar primero las entidades dependientes.
     detalleLoteRepository.deleteAll();
     envioRepository.deleteAll();
     pedidoAgricultorRepository.deleteAll();
@@ -72,7 +71,13 @@ public class Hooks {
     productoRepository.deleteAll();
     categoriaProductoRepository.deleteAll();
 
-    // Los usuarios se eliminan al final.
+    // Los usuarios se eliminan al final porque son referenciados
+    // por carritos, productos, órdenes y pedidos.
     usuarioRepository.deleteAll();
+  }
+  
+  @After
+  public void limpiarDespuesDeCadaEscenario() {
+      limpiarBaseDeDatos();
   }
 }
