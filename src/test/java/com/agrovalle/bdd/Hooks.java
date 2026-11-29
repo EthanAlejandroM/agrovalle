@@ -50,19 +50,48 @@ public class Hooks {
   @Autowired
   private EstadoTrazabilidadRepository estadoTrazabilidadRepository;
 
+  @Autowired
+  private CarritoRepository carritoRepository;
+
+  @Autowired
+  private DetalleLoteRepository detalleLoteRepository;
+
+  @Autowired
+  private EnvioRepository envioRepository;
+
+  @Autowired
+  private PedidoAgricultorRepository pedidoAgricultorRepository;
+
+  @Autowired
+  private DetalleCompraRepository detalleCompraRepository;
+
+  @Autowired
+  private OrdenCompraRepository ordenCompraRepository;
+
   @Before
   public void limpiarBaseDeDatos() {
   
+    // Orden inverso a las llaves foráneas (hijos antes que padres).
+
+    // Carrito: Carrito tiene cascade ALL + orphanRemoval sobre sus items,
+    // así que deleteAll() también borra detalle_carrito.
+    carritoRepository.deleteAll();
+
+    // Pedidos (HU-19): envío -> pedido; detalle_lote -> detalle_compra -> orden.
     detalleLoteRepository.deleteAll();
     envioRepository.deleteAll();
     pedidoAgricultorRepository.deleteAll();
     detalleCompraRepository.deleteAll();
     ordenCompraRepository.deleteAll();
     carritoRepository.deleteAll();
+
+    // Catálogo: trazabilidad -> lote -> producto -> categoría.
     estadoTrazabilidadRepository.deleteAll();
     loteProduccionRepository.deleteAll();
     productoRepository.deleteAll();
     categoriaProductoRepository.deleteAll();
+
+    // Al final, porque carrito, producto y orden referencian a usuario.
     usuarioRepository.deleteAll();
   }
 }
