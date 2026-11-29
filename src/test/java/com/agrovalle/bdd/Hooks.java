@@ -1,3 +1,4 @@
+
 package com.agrovalle.bdd;
 
 import com.agrovalle.repository.CarritoRepository;
@@ -11,32 +12,14 @@ import com.agrovalle.repository.OrdenCompraRepository;
 import com.agrovalle.repository.PedidoAgricultorRepository;
 import com.agrovalle.repository.ProductoRepository;
 import com.agrovalle.repository.UsuarioRepository;
+import io.cucumber.java.After;
 import io.cucumber.java.Before;
 import org.springframework.beans.factory.annotation.Autowired;
 
-/**
- * Deja la base de datos H2 vacía antes de cada escenario para que ninguno
- * dependa de los datos que dejó otro (el contexto de Spring se comparte).
- */
 public class Hooks {
 
   @Autowired
   private UsuarioRepository usuarioRepository;
-
-  @Autowired
-  private CategoriaProductoRepository categoriaProductoRepository;
-
-  @Autowired
-  private ProductoRepository productoRepository;
-
-  @Autowired
-  private LoteProduccionRepository loteProduccionRepository;
-
-  @Autowired
-  private EstadoTrazabilidadRepository estadoTrazabilidadRepository;
-
-  @Autowired
-  private CarritoRepository carritoRepository;
 
   @Autowired
   private DetalleLoteRepository detalleLoteRepository;
@@ -53,15 +36,29 @@ public class Hooks {
   @Autowired
   private OrdenCompraRepository ordenCompraRepository;
 
+  @Autowired
+  private CarritoRepository carritoRepository;
+
+  @Autowired
+  private CategoriaProductoRepository categoriaProductoRepository;
+
+  @Autowired
+  private ProductoRepository productoRepository;
+
+  @Autowired
+  private LoteProduccionRepository loteProduccionRepository;
+
+  @Autowired
+  private EstadoTrazabilidadRepository estadoTrazabilidadRepository;
+
   @Before
   public void limpiarBaseDeDatos() {
-    // Orden inverso a las llaves foráneas (hijos antes que padres).
 
-    // Carrito: Carrito tiene cascade ALL + orphanRemoval sobre sus items,
-    // así que deleteAll() también borra detalle_carrito.
+    // Carrito: eliminar antes que los productos y usuarios.
+    // Tiene cascade ALL + orphanRemoval sobre sus detalles.
     carritoRepository.deleteAll();
 
-    // Pedidos (HU-19): envío -> pedido; detalle_lote -> detalle_compra -> orden.
+    // Pedidos: eliminar primero las entidades dependientes.
     detalleLoteRepository.deleteAll();
     envioRepository.deleteAll();
     pedidoAgricultorRepository.deleteAll();
@@ -74,7 +71,13 @@ public class Hooks {
     productoRepository.deleteAll();
     categoriaProductoRepository.deleteAll();
 
-    // Al final, porque carrito, producto y orden referencian a usuario.
+    // Los usuarios se eliminan al final porque son referenciados
+    // por carritos, productos, órdenes y pedidos.
     usuarioRepository.deleteAll();
+  }
+  
+  @After
+  public void limpiarDespuesDeCadaEscenario() {
+      limpiarBaseDeDatos();
   }
 }
