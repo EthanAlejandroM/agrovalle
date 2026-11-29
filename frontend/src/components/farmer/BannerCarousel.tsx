@@ -3,10 +3,10 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 
 // Los banners todavía no redirigen a ninguna parte, por eso son solo imágenes.
 const BANNERS = [
-    { src: "/assets/inicio/banners/banner1.webp", alt: "Consulta el alza de precios de productos agrícolas a nivel nacional", width: 582 },
-    { src: "/assets/inicio/banners/banner2.webp", alt: "Planta tu futuro", width: 364 },
-    { src: "/assets/inicio/banners/banner3.webp", alt: "Los mejores productos orgánicos a la puerta de tu casa", width: 550 },
-    { src: "/assets/inicio/banners/banner4.webp", alt: "Cosechado con pureza, servido con amor", width: 571 },
+    { src: "/assets/inicio/banners/agricultor-1.webp", alt: "Consulta el alza de precios de productos agrícolas a nivel nacional" },
+    { src: "/assets/inicio/banners/agricultor-2.webp", alt: "Planta tu futuro" },
+    { src: "/assets/inicio/banners/agricultor-3.webp", alt: "Frescura y calidad en tus manos" },
+    { src: "/assets/inicio/banners/agricultor-4.webp", alt: "Buenos agricultores, buenas cosechas" },
 ];
 
 const MARGEN = 4; // tolerancia en px al comparar posiciones de scroll
