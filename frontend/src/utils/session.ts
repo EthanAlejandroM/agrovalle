@@ -18,9 +18,11 @@ export function clearToken(): void {
 export interface Session {
     correo: string;
     rol: string;
+    /** Solo viene si el backend incluye el claim "nombre" en el token. */
+    nombre?: string;
 }
 
-/** Lee correo y rol del JWT solo para mostrarlos; la seguridad real la valida el backend. */
+/** Lee correo, rol y nombre del JWT solo para mostrarlos; la seguridad real la valida el backend. */
 export function getSession(): Session | null {
     const token = getToken();
     if (!token) return null;
@@ -30,13 +32,18 @@ export function getSession(): Session | null {
         const json = new TextDecoder().decode(
             Uint8Array.from(atob(base64), (c) => c.charCodeAt(0))
         );
-        const payload = JSON.parse(json) as { sub: string; role: string; exp?: number };
+        const payload = JSON.parse(json) as {
+            sub: string;
+            role: string;
+            nombre?: string;
+            exp?: number;
+        };
 
         if (payload.exp && payload.exp * 1000 < Date.now()) {
             clearToken();
             return null;
         }
-        return { correo: payload.sub, rol: payload.role };
+        return { correo: payload.sub, rol: payload.role, nombre: payload.nombre };
     } catch {
         clearToken();
         return null;
