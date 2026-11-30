@@ -91,6 +91,37 @@ gitGraph
 ```
 
 ---
+## Estructura del repositorio
+
+```text
+agrovalle/
+├── backend/            # API Spring Boot (Java 17)
+│   ├── src/            # código (main) y pruebas (test)
+│   ├── pom.xml
+│   ├── checkstyle.xml
+│   └── mvnw, mvnw.cmd  # Maven Wrapper: no hace falta instalar Maven
+├── frontend/           # interfaz web
+├── docs/               # backlog, sprints, diseño, pruebas y scripts SQL
+├── .github/workflows/  # CI (ci.yml) y CD a staging (cd-staging.yml)
+├── .husky/             # hooks de Git (commitlint y pruebas antes del commit)
+├── Dockerfile          # imagen del backend; se queda en la raíz porque Render construye desde aquí
+└── package.json        # solo Husky y commitlint (por eso node_modules está en la raíz)
+```
+
+### Ejecutar el backend
+
+Todos los comandos de Maven se ejecutan **dentro de `backend/`**:
+
+```powershell
+cd backend
+.\mvnw.cmd spring-boot:run     # PowerShell (o: mvn spring-boot:run)
+.\mvnw.cmd verify              # pruebas + cobertura JaCoCo
+.\mvnw.cmd checkstyle:check    # reglas de estilo
+```
+
+En Git Bash, macOS o Linux se usa `./mvnw` en lugar de `.\mvnw.cmd`. La primera vez el wrapper descarga la versión de Maven definida en `backend/.mvn/wrapper/maven-wrapper.properties`.
+
+---
 ## Configuración de la base de datos
 
 El proyecto utiliza PostgreSQL y requiere configurar las siguientes variables de entorno:
@@ -153,7 +184,7 @@ Están configurados en **Settings → Secrets and variables → Actions**. Los c
 
 ### Base de datos de staging
 
-El esquema está en `main/resources/schema.sql` (14 tablas) y las 7 categorías de producto se cargan por separado. Si el esquema cambia, el script debe actualizarse también en Supabase de forma manual, porque el CD no migra la base de datos.
+El esquema está en `backend/src/main/resources/schema.sql` (14 tablas) y las 7 categorías de producto se cargan por separado. Si el esquema cambia, el script debe actualizarse también en Supabase de forma manual, porque el CD no migra la base de datos.
 
 ### Notas
 
