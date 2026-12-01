@@ -30,6 +30,10 @@ jobs:
     env:
       DB_USERNAME: ci_user
       DB_PASSWORD: ci_password
+    # El backend (pom.xml, src/, checkstyle.xml) vive en backend/.
+    defaults:
+      run:
+        working-directory: backend
 
     steps:
       - name: Checkout repository
@@ -41,6 +45,7 @@ jobs:
           distribution: temurin
           java-version: '17'
           cache: maven
+          cache-dependency-path: backend/pom.xml
 
       - name: Compile, test, and create JaCoCo report
         run: mvn --batch-mode --no-transfer-progress verify
@@ -54,7 +59,8 @@ jobs:
         with:
           name: ci-reports
           path: |
-            target/surefire-reports/**
-            target/site/jacoco/**
+            backend/target/surefire-reports/**
+            backend/target/site/jacoco/**
+            backend/target/cucumber-reports/**
           if-no-files-found: warn
           retention-days: 7

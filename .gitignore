@@ -23,9 +23,11 @@
 hs_err_pid*
 replay_pid*
 
-# Maven
-/target/
-/.mvn/
+# Maven (el backend vive en backend/; se ignora cualquier target/)
+target/
+# El Maven Wrapper (backend/mvnw y backend/.mvn/wrapper/maven-wrapper.properties)
+# sí se versiona; solo se ignora el jar que algunas versiones descargan.
+.mvn/wrapper/maven-wrapper.jar
 
 # IntelliJ IDEA
 /.idea/
@@ -35,3 +37,6 @@ replay_pid*
 
 # VS Code
 .vscode/
+
+#env.staging.sh
+env.staging.sh

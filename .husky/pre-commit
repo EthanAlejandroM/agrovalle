@@ -1,1 +1,1 @@
-mvn test && mvn checkstyle:check
+cd backend && mvn test && mvn checkstyle:check
