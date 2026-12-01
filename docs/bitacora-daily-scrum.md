@@ -1,4 +1,4 @@
-# Bitácora de Daily Scrums — AgroValle Connect
+﻿# Bitácora de Daily Scrums — AgroValle Connect
 
 **Equipo:** Ethan Alejandro Mezu Quizaboni, Julián David Peña Chocue, Bairon Palacios Urrutia, Nicolle Mera Gomez
 **Periodo cubierto:** Sprint 0 (7–18 de septiembre), Sprint 1 (23–30 de septiembre) y seguimiento del Sprint de Diseño/Sprint 2 (16 de octubre–16 de noviembre de 2026)
@@ -213,6 +213,11 @@ El `pom.xml` y el workflow de CI ya incluyen el gate global de JaCoCo para instr
 |---|---|---|
 | 1 | La rama `feature/HU-13-test-BDD` estaba desactualizada: no tenía los pasos de HU-02 que HU-13 reutiliza (`que existe la categoría de producto`), los 22 escenarios fallaron como no definidos, el escenario `@pendiente` se ejecutó y el pre-commit de Husky bloqueó el commit. | Se integró `develop` en la rama (`git pull origin develop`). |
 | 2 | Conflicto en `docs/bdd/bdd-doc.md` al recuperar los cambios guardados con `git stash pop`; la versión resultante había perdido la introducción y la sección «Referencias del repositorio». | Se restauró la versión de `develop` y se le aplicó encima el parche de HU-13; el diff contra `origin/develop` quedó con solo dos líneas reemplazadas. |
+
+### Seguimiento diario (17 al 30 de noviembre)
+
+| Fecha | Avances y temas tratados | Próximos pasos / acuerdos | Impedimentos |
+|---|---|---|---|
 | **17 nov** | Inicio del bloque de las HU 18–20 (compras, carrito y catálogo) según 17 de noviembre de 2026.docx. | Continuar con el desarrollo y seguimiento de las historias de usuario asignadas. | — |
 | **18 nov** | No hay transcripción de reunión registrada. | — | — |
 | **19 nov** | No hay transcripción de reunión registrada. | — | — |
