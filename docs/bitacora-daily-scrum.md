@@ -213,3 +213,29 @@ El `pom.xml` y el workflow de CI ya incluyen el gate global de JaCoCo para instr
 |---|---|---|
 | 1 | La rama `feature/HU-13-test-BDD` estaba desactualizada: no tenía los pasos de HU-02 que HU-13 reutiliza (`que existe la categoría de producto`), los 22 escenarios fallaron como no definidos, el escenario `@pendiente` se ejecutó y el pre-commit de Husky bloqueó el commit. | Se integró `develop` en la rama (`git pull origin develop`). |
 | 2 | Conflicto en `docs/bdd/bdd-doc.md` al recuperar los cambios guardados con `git stash pop`; la versión resultante había perdido la introducción y la sección «Referencias del repositorio». | Se restauró la versión de `develop` y se le aplicó encima el parche de HU-13; el diff contra `origin/develop` quedó con solo dos líneas reemplazadas. |
+### Seguimiento de reuniones — 17 al 30 de noviembre de 2026
+
+* **Contexto:** consolidado elaborado a partir de las transcripciones del 17, 20, 23 y 27 de noviembre de 2026 y la nota del 30 de noviembre, marcando como «No hubo reunión» los días sin transcripción ni registro de reunión en el periodo. En la transcripción del 17 de noviembre se menciona el cierre de Sprint 2 y la organización/planeación del «Sprint 3» (compras/catálogo/carrito, HU 18–20), mientras que en el repositorio el cierre documental de Sprint 3 se gestionó mediante el PR #208; el documento no conserva minutas formales adicionales en algunos tramos y presenta inconsistencias en la numeración de sprints y fechas que se detallan al final.
+
+#### Resumen día por día (17 al 30 de noviembre de 2026)
+
+| Fecha | Avances y temas tratados | Tareas pendientes y acuerdos | Impedimentos y dificultades |
+| :--- | :--- | :--- | :--- |
+| **17 nov** | Se reportó el merge a `main` de trabajo pendiente del Sprint 2 y ajustes en pruebas. Se definieron las HU 18, 19 y 20 (compras, carrito de compras y visualización de catálogo/suma de lotes de productos), se ajustó el esquema/SQL y se abrió/aceptó el PR de diagramas y la rama de HU 18. Se asignaron frentes: Julián en HU 18, Nicolle en HU 19 y Ethan en HU 20, además de explicar cómo registrar tareas en GitHub Projects (`SPRINTS`). | Pendiente la configuración de CD antes de iniciar el desarrollo de las HU; Nicolle enviaría las especificaciones y cada integrante subiría sus tareas al tablero; Ethan realizaría un refactor de carpetas (`repository`, `service`, `cucumber`, `test`) y subiría su PR. | Faltaban tablas en los diagramas para persistir el carrito al cerrar sesión (se crearon 2 nuevas y se actualizó el SQL); existía duda sobre cómo se comportaría la base de datos/configuración al usar Supabase frente a `pgAdmin` y cómo mostrar/actualizar stock frente a múltiples lotes y concurrencia. |
+| **18 nov** | No hubo reunión. | — | — |
+| **19 nov** | No hubo reunión. | — | — |
+| **20 nov** | Nicolle reportó avance en las 2 primeras tareas (bases, entidades y repositorios) y explicó el ajuste en el SQL (`detalle_compra`, campo numérico `10,2` para total) para reflejar en Supabase. Julián reportó avance en sus tareas (pendientes las tareas 5, 6 y 7 con ajustes). Se planteó asignar a Bairon la documentación (`sprint review` y `sprint retrospective`). | Completar tareas pendientes de Julián (5, 6 y 7), subir PRs y continuar con las tareas de Nicolle y Ethan (dependientes del avance de Julián); guiar a Bairon en la elaboración del review y retrospective. | Bairon reportó no haber tenido computador durante unas dos semanas (traslado a su pueblo y uso compartido con su hermana) ni haber asistido a la planeación previa; Julián tuvo inconvenientes con commits/código al subir cambios. |
+| **21 nov** | No hubo reunión. | — | — |
+| **22 nov** | No hubo reunión. | — | — |
+| **23 nov** | Se conversó sobre cambios de trazabilidad y pruebas, y sobre la posibilidad de descomponer/reutilizar una parte en producto y en las pruebas asociadas. | Evaluar y decidir el jueves sobre los cambios de trazabilidad/descomposición en producto y pruebas; avanzar con las tareas pendientes. | Preocupación por el tiempo del sprint y el impacto de modificar producto y pruebas existentes. |
+| **24 nov** | No hubo reunión. | — | — |
+| **25 nov** | No hubo reunión. | — | — |
+| **26 nov** | No hubo reunión. | — | — |
+| **27 nov** | Ethan reportó inicio del frontend, dependencias instaladas, imágenes listas, trabajo en autenticaciones y configuración de la página `main` de React. | Pendiente que Julián confirme por WhatsApp sus tareas y pruebas para que Ethan continúe con las suyas; evaluar más adelante separar/clarificar visualmente la estructura entre backend y frontend. | Dependencia de confirmación de avance de Julián para continuar el flujo de trabajo. |
+| **28 nov** | No hubo reunión. | — | — |
+| **29 nov** | No hubo reunión. | — | — |
+| **30 nov** | No hubo reunión. Nota breve registrada: «Avances en el fronted». | Sin detalle adicional registrado en la nota. | No consta en la nota. |
+
+#### Observaciones sobre información incompleta o contradictoria
+* **Numeración de sprints y fechas:** el archivo `17 de noviembre de 2026.docx` denomina «Sprint 3» al bloque de las HU 18–20 (compras, carrito y catálogo) a partir del 17 de noviembre, mientras que en la bitácora del repositorio los artefactos `sprint3-review.md` y `sprint3-retrospective.md` se integraron a `develop` mediante el PR #208 el 30 de noviembre. Asimismo, el 20 de noviembre los participantes debaten si el cierre corresponde al sprint 4, 5 o 7.
+* **Registro y trazabilidad incompletos:** los días 18, 19, 21, 22, 24, 25, 26, 28, 29 y 30 de noviembre no tienen transcripción de reunión registrada (el 30 de noviembre solo figura una nota breve sobre el frontend); la entrada del `23 de noviembre de 2026` incluye el encabezado «incorrecto» al inicio y fragmentos sin contexto completo; no se especifican fechas formales de entrega para las tareas asignadas ni se registran decisiones cerradas sobre la reutilización/trazabilidad discutida el 23 de noviembre.
