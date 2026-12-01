@@ -1,4 +1,4 @@
-# Bitácora de Daily Scrums — AgroValle Connect
+﻿# Bitácora de Daily Scrums — AgroValle Connect
 
 **Equipo:** Ethan Alejandro Mezu Quizaboni, Julián David Peña Chocue, Bairon Palacios Urrutia, Nicolle Mera Gomez
 **Periodo cubierto:** Sprint 0 (7–18 de septiembre), Sprint 1 (23–30 de septiembre) y seguimiento del Sprint de Diseño/Sprint 2 (16 de octubre–16 de noviembre de 2026)
@@ -213,3 +213,26 @@ El `pom.xml` y el workflow de CI ya incluyen el gate global de JaCoCo para instr
 |---|---|---|
 | 1 | La rama `feature/HU-13-test-BDD` estaba desactualizada: no tenía los pasos de HU-02 que HU-13 reutiliza (`que existe la categoría de producto`), los 22 escenarios fallaron como no definidos, el escenario `@pendiente` se ejecutó y el pre-commit de Husky bloqueó el commit. | Se integró `develop` en la rama (`git pull origin develop`). |
 | 2 | Conflicto en `docs/bdd/bdd-doc.md` al recuperar los cambios guardados con `git stash pop`; la versión resultante había perdido la introducción y la sección «Referencias del repositorio». | Se restauró la versión de `develop` y se le aplicó encima el parche de HU-13; el diff contra `origin/develop` quedó con solo dos líneas reemplazadas. |
+
+### Seguimiento diario (17 al 30 de noviembre)
+
+| Fecha | Avances y temas tratados | Próximos pasos / acuerdos | Impedimentos |
+|---|---|---|---|
+| **17 nov** | Inicio del bloque de las HU 18–20 (compras, carrito y catálogo) según 17 de noviembre de 2026.docx. | Continuar con el desarrollo y seguimiento de las historias de usuario asignadas. | — |
+| **18 nov** | No hay transcripción de reunión registrada. | — | — |
+| **19 nov** | No hay transcripción de reunión registrada. | — | — |
+| **20 nov** | Sesión de seguimiento del equipo con debate sobre la numeración del sprint (si el cierre corresponde al sprint 4, 5 o 7). | Alinear la numeración de sprints y continuar con el avance de las tareas del equipo. | Falta claridad/consenso sobre la numeración exacta del sprint en curso. |
+| **21 nov** | No hay transcripción de reunión registrada. | — | — |
+| **22 nov** | No hay transcripción de reunión registrada. | — | — |
+| **23 nov** | Revisión de avances y discusiones sobre reutilización y trazabilidad del trabajo. | Dar seguimiento a las tareas asignadas y resolver puntos de reutilización/trazabilidad. | Entrada con encabezado «incorrecto» al inicio, fragmentos sin contexto completo, sin fechas formales de entrega ni decisiones cerradas sobre reutilización/trazabilidad. |
+| **24 nov** | No hubo reunión. | — | — |
+| **25 nov** | No hubo reunión. | — | — |
+| **26 nov** | No hubo reunión. | — | — |
+| **27 nov** | Ethan reportó inicio del frontend, dependencias instaladas, imágenes listas, trabajo en autenticaciones y configuración de la página main de React. | Pendiente que Julián confirme por WhatsApp sus tareas y pruebas para que Ethan continúe con las suyas; evaluar más adelante separar/clarificar visualmente la estructura entre backend y frontend. | Dependencia de confirmación de avance de Julián para continuar el flujo de trabajo. |
+| **28 nov** | No hubo reunión (fin de semana; no se realizan daily scrum los fines de semana). | — | — |
+| **29 nov** | No hubo reunión (fin de semana; no se realizan daily scrum los fines de semana). | — | — |
+| **30 nov** | Sí hubo reunión. Lo único que se habló y revisó fueron los avances en el frontend (interfaz de inicio/catálogo de AgroValle Connect, categorías de productos, precios de referencia en el Valle del Cauca, filtros de cosecha, tarjetas de oferta/producto y banners). | Continuar con los ajustes y vistas pendientes del frontend. | — |
+
+#### Observaciones sobre información incompleta o contradictoria
+- **Numeración de sprints y fechas:** el archivo 17 de noviembre de 2026.docx denomina «Sprint 3» al bloque de las HU 18–20 (compras, carrito y catálogo) a partir del 17 de noviembre, mientras que en la bitácora del repositorio los artefactos sprint3-review.md y sprint3-retrospective.md se integraron a develop mediante el PR #208 el 30 de noviembre. Asimismo, el 20 de noviembre los participantes debaten si el cierre corresponde al sprint 4, 5 o 7.
+- **Registro y trazabilidad incompletos:** los días 18, 19, 21, 22, 24, 25 y 26 de noviembre no tienen transcripción de reunión registrada, y los días 28 y 29 corresponden a fin de semana sin daily scrum. Además, la entrada del 23 de noviembre de 2026 incluye el encabezado «incorrecto» al inicio y fragmentos sin contexto completo; tampoco se especifican fechas formales de entrega para las tareas asignadas ni se registran decisiones cerradas sobre la reutilización/trazabilidad discutida el 23 de noviembre.
