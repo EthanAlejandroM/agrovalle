@@ -7,6 +7,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.support.PageableExecutionUtils;
@@ -81,6 +82,20 @@ public class CatalogoConsultaRepositoryImpl implements CatalogoConsultaRepositor
 
     return PageableExecutionUtils.getPage(
         contenido, pageable, () -> contar(filtros, parametros));
+  }
+
+  /**
+   * Detalle de un producto: la misma selección, origen y agrupación del listado,
+   * filtrada por id, así que un producto sin stock tampoco aparece aquí.
+   */
+  @Override
+  public Optional<ProductoCatalogoFila> buscarProductoCatalogo(Integer idProducto) {
+    return entityManager.createQuery(
+            SELECCION + ORIGEN + "  and p.idProducto = :idProducto\n" + AGRUPACION,
+            ProductoCatalogoFila.class)
+        .setParameter("idProducto", idProducto)
+        .getResultStream()
+        .findFirst();
   }
 
   private long contar(String filtros, Map<String, Object> parametros) {

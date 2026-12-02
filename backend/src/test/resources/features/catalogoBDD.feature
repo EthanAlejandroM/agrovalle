@@ -133,3 +133,57 @@ Característica: Visualizar catálogo de productos
   Escenario: Rechazar la consulta con un token JWT inválido
     Cuando se consulta el catálogo con un token JWT inválido
     Entonces la respuesta del catálogo es HTTP 401
+
+  # ------------------------------------------------------------------
+  # Detalle de un producto (vista al hacer clic en una tarjeta)
+  # ------------------------------------------------------------------
+
+  Escenario: El comprador abre el detalle de un producto
+    Cuando el comprador abre el detalle de "Tomate chonto"
+    Entonces la respuesta del catálogo es HTTP 200
+    Y la respuesta del catálogo no se guarda en caché
+    Y el detalle muestra estos datos:
+      | nombre             | Tomate chonto    |
+      | tipoProducto       | Agrícola         |
+      | categoria          | Hortalizas       |
+      | precio             | 2500             |
+      | unidadMedida       | KILOGRAMO        |
+      | municipio          | Dagua            |
+      | cantidadDisponible | 500              |
+      | nombreAgricultor   | Finca El Paraíso |
+      | puedeComprar       | true             |
+    Y el detalle no expone datos sensibles del agricultor
+
+  Escenario: El agricultor abre el detalle del producto de otro agricultor pero no puede comprar
+    Cuando el agricultor "Finca El Paraíso" abre el detalle de "Mango tommy"
+    Entonces la respuesta del catálogo es HTTP 200
+    Y el detalle muestra estos datos:
+      | nombreAgricultor | Huerta La Esperanza |
+      | puedeComprar     | false               |
+
+  Escenario: El detalle muestra la cantidad que el agricultor acaba de actualizar
+    Dado que el agricultor "Finca El Paraíso" deja el lote de "Tomate chonto" en 120 unidades
+    Cuando el comprador abre el detalle de "Tomate chonto"
+    Entonces el detalle muestra estos datos:
+      | cantidadDisponible | 120 |
+
+  Escenario: El detalle de un producto agotado ya no está disponible
+    Dado que el agricultor "Finca El Paraíso" deja el lote de "Tomate chonto" en 0 unidades
+    Cuando el comprador abre el detalle de "Tomate chonto"
+    Entonces la respuesta del catálogo es HTTP 404
+    Y la respuesta del catálogo informa el error "PRODUCTO_NO_ENCONTRADO"
+
+  Esquema del escenario: Rechazar el detalle de un producto inexistente o con id inválido
+    Cuando el comprador abre el detalle del producto con id "<id>"
+    Entonces la respuesta del catálogo es HTTP <codigo>
+    Y la respuesta del catálogo informa el error "<error>"
+
+    Ejemplos:
+      | id     | codigo | error                  |
+      | 999999 | 404    | PRODUCTO_NO_ENCONTRADO |
+      | 0      | 404    | PRODUCTO_NO_ENCONTRADO |
+      | abc    | 400    | PARAMETRO_INVALIDO     |
+
+  Escenario: Rechazar el detalle sin sesión iniciada
+    Cuando un visitante sin sesión abre el detalle de "Tomate chonto"
+    Entonces la respuesta del catálogo es HTTP 401
