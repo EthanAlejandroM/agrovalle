@@ -1,7 +1,7 @@
 ﻿# Bitácora de Daily Scrums — AgroValle Connect
 
 **Equipo:** Ethan Alejandro Mezu Quizaboni, Julián David Peña Chocue, Bairon Palacios Urrutia, Nicolle Mera Gomez
-**Periodo cubierto:** Sprint 0 (7–18 de septiembre), Sprint 1 (23–30 de septiembre) y seguimiento del Sprint de Diseño/Sprint 2 (16 de octubre–16 de noviembre de 2026)
+**Periodo cubierto:** Sprint 0 (7–18 de septiembre), Sprint 1 (23–30 de septiembre), seguimiento del Sprint de Diseño/Sprint 2 (16 de octubre–16 de noviembre de 2026) y acuerdos del Sprint 4 (desde el 30 de noviembre de 2026)
 **Formato:** cada Daily responde tres preguntas: ¿qué se hizo desde la última reunión?, ¿qué se hará hasta la próxima? y ¿qué impedimentos existen?
 
 > **Fuentes y alcance:** las entradas de Sprint 0 y Sprint 1 se reconstruyeron a partir de la evidencia disponible en el repositorio. El seguimiento de octubre se basa en transcripciones y notas de reuniones de Teams compartidas por el equipo. El seguimiento del 6 al 16 de noviembre se reconstruye a partir del historial de `develop` y de la ejecución local compartida por el equipo, porque el repositorio no conserva minutas de Daily para esas fechas. Cuando una minuta no permite confirmar un avance o una asistencia, se registra como pendiente de confirmar; el avance reportado no equivale por sí solo al cierre de una tarea.
@@ -236,3 +236,48 @@ El `pom.xml` y el workflow de CI ya incluyen el gate global de JaCoCo para instr
 #### Observaciones sobre información incompleta o contradictoria
 - **Numeración de sprints y fechas:** el archivo 17 de noviembre de 2026.docx denomina «Sprint 3» al bloque de las HU 18–20 (compras, carrito y catálogo) a partir del 17 de noviembre, mientras que en la bitácora del repositorio los artefactos sprint3-review.md y sprint3-retrospective.md se integraron a develop mediante el PR #208 el 30 de noviembre. Asimismo, el 20 de noviembre los participantes debaten si el cierre corresponde al sprint 4, 5 o 7.
 - **Registro y trazabilidad incompletos:** los días 18, 19, 21, 22, 24, 25 y 26 de noviembre no tienen transcripción de reunión registrada, y los días 28 y 29 corresponden a fin de semana sin daily scrum. Además, la entrada del 23 de noviembre de 2026 incluye el encabezado «incorrecto» al inicio y fragmentos sin contexto completo; tampoco se especifican fechas formales de entrega para las tareas asignadas ni se registran decisiones cerradas sobre la reutilización/trazabilidad discutida el 23 de noviembre.
+
+---
+
+# Sprint 4 — Funcionalidad pendiente del catálogo y del inventario, release 1.3.0 (desde el 30 de noviembre de 2026)
+
+**Sprint Goal:** completar la funcionalidad pendiente de los sprints 2 y 3: la interfaz de los filtros del catálogo (HU-04 y HU-15), el detalle de producto (complemento de HU-20) y el inventario del agricultor (complemento de HU-13). Sale como release 1.3.0. Ver `docs/sprints/4/sprint4-planning.md`.
+
+> **Historial del objetivo:** el planning del 29 de noviembre incluía HU-07 (Pagos) y HU-16 (Cancelar pedido cliente). El 30 de noviembre HU-16 salió del sprint y el 1 de diciembre HU-07 pasó al Sprint 5 (ver el último acuerdo de la tabla).
+>
+> **Fuente:** los cambios de alcance de este sprint se acordaron en los daily scrums y en los mensajes del grupo del equipo. Cada acuerdo quedó reflejado en el planning del Sprint 4 (o del Sprint 5, en el caso de HU-07), que indica la tarea o la observación correspondiente.
+
+## Acuerdos del equipo durante el Sprint 4
+
+| Fecha | Acuerdo | Motivo | Dónde quedó en el planning |
+|---|---|---|---|
+| 30 nov | Quitar HU-16 (Cancelar pedido cliente) del sprint y agregar HU-04 (Filtro de categoría) y HU-15 (Filtro por municipio). | El filtro por categoría, y también el de municipio, depende de HU-20: `GET /api/v1/catalogo` ya recibe esos filtros y faltaba la interfaz. HU-16 iba a pasar al Sprint 5 porque depende del refactor por pedido de HU-07 (T-07.6); el 1 de diciembre se decidió dejarla en el backlog. | Nota de modificación del alcance, HU-04, HU-15 y O-7 (hoy en el planning del Sprint 5). |
+| 30 nov | HU-04 y HU-15 no tienen tareas de backend nuevas. | Los filtros y sus pruebas ya existen desde HU-20 (T-20.4, V-20.10 y el escenario BDD «Filtrar el catálogo»). | «Tareas de backend» de HU-04 y HU-15. |
+| 30 nov | En el registro, el municipio se escoge de una lista cerrada de los 42 municipios del Valle, y el filtro del inicio usa la misma lista. | El catálogo compara el municipio por nombre exacto: «Jamundi» no coincide con «Jamundí». Los registros actuales son de prueba y se van a eliminar, así que no se corrige el backend. | T-15.1 a T-15.3. |
+| 30 nov | El filtro «Fechas de cosecha» del diseño se muestra deshabilitado con el aviso «Próximamente». | El catálogo no recibe ni devuelve la fecha de cosecha, y el sprint de backend de ese filtro todavía no se ha hecho. | T-15.5 y O-8. |
+| 30 nov | La paginación del inicio se muestra solo cuando hay más de una página. | Con una sola página, las flechas no tienen ninguna función. | T-04.8. |
+| 30 nov | La barra «Filtros:» se despliega con un clic y muestra cuántos filtros están en uso cuando está cerrada. | Pedido del equipo para que el inicio quede más limpio. | T-15.4. |
+| 1 dic | En el menú lateral del agricultor, «Transporte» pasa a llamarse «Pedidos». | Ajuste de nombre pedido por el equipo; todavía no lleva a ninguna página. | O-11. |
+| 1 dic | Crear `GET /api/v1/catalogo/{idProducto}` y la página de detalle de producto del diseño de Canva, como complemento de HU-20. | Al hacer clic en una tarjeta del inicio debe abrirse el detalle, y no existía un endpoint para consultar un solo producto. No requiere cambios en la base de datos. | Sección «Detalle de producto» (T-20.12 a T-20.21, V-20.14 a V-20.20) y O-10. |
+| 1 dic | Crear `GET /api/v1/productos/mios` y la página «Inventario» del diseño, donde el agricultor ve solo los productos que publicó, como complemento de HU-13. | No existía un endpoint para listar los productos del agricultor: el catálogo muestra los de todos y oculta los agotados. No requiere cambios en la base de datos. | Sección «Inventario del agricultor» (T-13.11 a T-13.23, V-13.1 a V-13.9) y O-12. |
+| 1 dic | En el inventario, el backend incluye los productos agotados con cantidad 0 y el frontend les pone la etiqueta «Agotado» en lugar del stock. | El agricultor debe ver todo lo que publicó para saber qué reabastecer. | V-13.4 y T-13.21. |
+| 1 dic | El botón «Editar» del inventario queda deshabilitado con «Próximamente», y el filtro «Fechas de cosecha» igual que en el inicio. | Falta el diseño de la pantalla de edición y un endpoint que liste los lotes de un producto; el filtro de fechas sigue pendiente de backend. | T-13.21, O-8 y O-12. |
+| 1 dic | **Reorganizar el sprint:** el Sprint 4 se dedica solo a la funcionalidad pendiente de los sprints 2 y 3 (HU-04, HU-15, detalle de producto e inventario del agricultor), que sale como **release 1.3.0**. HU-07 (Pagos) pasa al Sprint 5, junto con sus tareas que corrigen HU-19 (T-07.1, T-07.2, T-07.9 y T-07.14), marcadas como «Pendiente de HU-19». HU-16 vuelve al backlog. | El sprint no debía quedar lleno de trabajo de sprints anteriores por encima de la velocidad (15 puntos). Lo pendiente ya está hecho y se publica primero; las historias nuevas empiezan limpias en el Sprint 5. La versión es 1.3.0 y no 1.2.1 porque, según el versionado semántico, la entrega agrega funcionalidad nueva y no solo corrige errores. | Nota «Reorganización del sprint» y sección «Release 1.3.0» del planning del Sprint 4; planning del Sprint 5 (HU-07, O-1 a O-7). |
+| 1 dic | Crear un **entorno de producción** separado de staging (proyecto propio de Supabase, backend y frontend en Render) y gestionar el esquema con **Flyway**: `schema.sql` pasa a ser la migración V1 y las 7 categorías la V2. | La entrega del tercer corte exige Flyway, `cd.yml`, el tag `v3.0.0-final` y producción respondiendo `200`. La base de Supabase actual es solo de pruebas, y una base de producción nueva habría arrancado vacía porque `schema.sql` no lo ejecutaba nadie. No cambia ninguna tabla. | Sección «Entorno de producción y Flyway» (T-INF.1 a T-INF.7, V-INF.1 a V-INF.4) y O-13 del planning del Sprint 4; nota en los supuestos del planning del Sprint 5. |
+
+### Decisiones y pendientes
+
+| # | Tema | Estado |
+|---|---|---|
+| 1 | El detalle de producto y el inventario del agricultor entraron después del planning y no tienen estimación. | Pendiente: estimarlos en la revisión del sprint (O-10 y O-12). |
+| 2 | El diseño del detalle muestra la foto del agricultor, pero la base de datos no guarda foto de perfil. | Se usa la imagen por defecto. Una foto real necesita una columna nueva en `usuario`; queda para otro sprint (O-10). |
+| 3 | El logo del diseño no tiene fondo, y el disponible en el proyecto (`logo-verde.webp`) tiene fondo verde. | Resuelto el 1 de diciembre: primero se probó el imagotipo en SVG (`logo-imagotipo.svg`), pero traía solo la canasta, sin el texto. El equipo compartió después `logo-agrovalle.png`, con la canasta y el texto «AgroValle Connect» y fondo transparente, que es el que quedó en el detalle. |
+| 4 | Revisión visual del detalle de producto: las letras se veían demasiado grandes. | Acordado por mensajes el 1 de diciembre: se redujeron las letras (precio, stock, títulos, información y agricultor) y se ajustaron las tarjetas de información y del agricultor (ancho, márgenes y foto) (T-20.19). |
+| 5 | En la misma revisión, «Información general» y la tarjeta del agricultor quedaban muy abajo: el logo, más alto que el precio y el stock, las empujaba. | Acordado por mensajes el 1 de diciembre: se redujo el espacio antes de la sección y el logo ocupa el espacio libre a su derecha, sin taparla (T-20.19). |
+
+### Impedimentos del 1 de diciembre
+
+| # | Impedimento | Cómo se resolvió |
+|---|---|---|
+| 1 | Al probar el detalle de producto en local, todos los productos mostraban «Este producto ya no está disponible». El backend que estaba corriendo se había iniciado antes de agregar `GET /api/v1/catalogo/{idProducto}`, así que respondía `404` porque la ruta no existía, y la página tomaba cualquier `404` como producto agotado. | Se acordó por mensajes reiniciar el backend después de cada cambio en el servidor. Además, la página ahora muestra «no disponible» solo con el código `PRODUCTO_NO_ENCONTRADO`; cualquier otro `404` se muestra como error de carga con «Reintentar» (T-20.20). |
+| 2 | Al pasar de «Inicio» a «Inventario», el ícono de la casa seguía verde y el de la caja seguía blanco. Los íconos del menú eran imágenes con el color fijo en el archivo: `home.svg` se exportó en verde (con el aspecto de activo) y los demás en blanco. | Se acordó por mensajes pintar los íconos con el color del texto del enlace (el SVG se usa como máscara CSS): quedan blancos si la opción está inactiva y verdes si está activa, sin cambiar los archivos SVG (T-13.18). |
