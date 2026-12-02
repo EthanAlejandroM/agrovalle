@@ -47,7 +47,7 @@ public class BddSecurityConfig {
                 .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                 .requestMatchers("/api/v1/auth/register", "/api/v1/auth/login")
                 .permitAll()
-                .requestMatchers(HttpMethod.GET, "/api/v1/catalogo")
+                .requestMatchers(HttpMethod.GET, "/api/v1/catalogo", "/api/v1/catalogo/*")
                 .hasAnyRole(TipoUsuario.COMPRADOR.name(), TipoUsuario.AGRICULTOR.name())
                 .anyRequest().authenticated())
             .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);

@@ -16,6 +16,7 @@ import jakarta.persistence.EntityManagerFactory;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 import org.hibernate.SessionFactory;
 import org.hibernate.stat.Statistics;
 import org.junit.jupiter.api.BeforeEach;
@@ -443,6 +444,63 @@ class CatalogoConsultaRepositoryTest {
       assertEquals(50, pagina.getTotalElements());
       assertTrue(pagina.getContent().stream()
           .allMatch(fila -> fila.cantidadDisponible().compareTo(new BigDecimal("7")) == 0));
+    }
+  }
+
+  // ---------- Detalle de un producto ----------
+
+  @Nested
+  @DisplayName("Detalle de un producto (buscarProductoCatalogo)")
+  class Detalle {
+
+    private Optional<ProductoCatalogoFila> detalle(Producto producto) {
+      return detalle(producto.getIdProducto());
+    }
+
+    private Optional<ProductoCatalogoFila> detalle(Integer idProducto) {
+      em.flush();
+      em.clear();
+      return productoRepository.buscarProductoCatalogo(idProducto);
+    }
+
+    @Test
+    @DisplayName("Trae los mismos datos del listado con la suma de los lotes con existencias")
+    void traeLosDatosYElStock() {
+      Producto tomate = producto("Tomate chonto", "2500", hortalizas, agricultorDagua);
+      lote(tomate, "10.50");
+      lote(tomate, "5");
+      lote(tomate, "0");
+      conStock("Mango", "4000", frutas, agricultorCali, "7");
+
+      ProductoCatalogoFila fila = detalle(tomate).orElseThrow();
+
+      assertEquals(tomate.getIdProducto(), fila.idProducto());
+      assertEquals("Tomate chonto", fila.nombre());
+      assertEquals("Hortaliza", fila.tipoProducto());
+      assertEquals(UnidadMedida.KILOGRAMO, fila.unidadMedida());
+      assertEquals(0, new BigDecimal("2500").compareTo(fila.precio()));
+      assertEquals("Hortalizas", fila.categoria());
+      assertEquals("Finca El Paraíso", fila.nombreAgricultor());
+      assertEquals("Dagua", fila.municipio());
+      assertEquals(0, new BigDecimal("15.50").compareTo(fila.cantidadDisponible()));
+    }
+
+    @Test
+    @DisplayName("Un producto sin lotes o con todos sus lotes agotados no se encuentra")
+    void sinStockNoSeEncuentra() {
+      Producto cebolla = producto("Cebolla larga", "1800", hortalizas, agricultorDagua);
+      Producto papa = conStock("Papa criolla", "3000", hortalizas, agricultorDagua, "0");
+
+      assertTrue(detalle(cebolla).isEmpty());
+      assertTrue(detalle(papa).isEmpty());
+    }
+
+    @Test
+    @DisplayName("Un id que no existe no se encuentra")
+    void idInexistente() {
+      conStock("Tomate chonto", "2500", hortalizas, agricultorDagua, "10");
+
+      assertTrue(detalle(999_999).isEmpty());
     }
   }
 }

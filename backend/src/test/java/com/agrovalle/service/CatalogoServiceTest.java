@@ -17,12 +17,14 @@ import com.agrovalle.dto.response.ProductoCatalogoRespuesta;
 import com.agrovalle.enums.OrdenCatalogo;
 import com.agrovalle.enums.UnidadMedida;
 import com.agrovalle.exception.CategoriaNoEncontradaException;
+import com.agrovalle.exception.ProductoNoEncontradoException;
 import com.agrovalle.repository.CategoriaProductoRepository;
 import com.agrovalle.repository.CriteriosCatalogo;
 import com.agrovalle.repository.ProductoCatalogoFila;
 import com.agrovalle.repository.ProductoRepository;
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Optional;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -216,5 +218,44 @@ class CatalogoServiceTest {
     assertEquals(5, respuesta.tamano());
     assertEquals(12, respuesta.totalElementos());
     assertEquals(3, respuesta.totalPaginas());
+  }
+
+  // ---------- Detalle de un producto ----------
+
+  @Test
+  @DisplayName("Detalle: devuelve los datos del producto y puedeComprar según el rol")
+  void detalleDelProducto() {
+    when(productoRepository.buscarProductoCatalogo(7)).thenReturn(Optional.of(tomate()));
+
+    ProductoCatalogoRespuesta comoComprador = catalogoService.obtener(7, true);
+    ProductoCatalogoRespuesta comoAgricultor = catalogoService.obtener(7, false);
+
+    assertEquals(7, comoComprador.idProducto());
+    assertEquals("Tomate chonto", comoComprador.nombre());
+    assertEquals("Hortaliza", comoComprador.tipoProducto());
+    assertEquals("Hortalizas", comoComprador.categoria());
+    assertEquals("KILOGRAMO", comoComprador.unidadMedida());
+    assertEquals("Dagua", comoComprador.municipio());
+    assertEquals("Finca El Paraíso", comoComprador.nombreAgricultor());
+    assertEquals(0, new BigDecimal("350.00").compareTo(comoComprador.cantidadDisponible()));
+    assertTrue(comoComprador.puedeComprar());
+    assertFalse(comoAgricultor.puedeComprar());
+  }
+
+  @Test
+  @DisplayName("Detalle: si no existe o no tiene stock, ProductoNoEncontradoException")
+  void detalleInexistente() {
+    when(productoRepository.buscarProductoCatalogo(99)).thenReturn(Optional.empty());
+
+    assertThrows(ProductoNoEncontradoException.class, () -> catalogoService.obtener(99, true));
+  }
+
+  @Test
+  @DisplayName("Detalle: un id que no es positivo no llega a la base de datos")
+  void detalleIdNoPositivo() {
+    assertThrows(ProductoNoEncontradoException.class, () -> catalogoService.obtener(0, true));
+    assertThrows(ProductoNoEncontradoException.class, () -> catalogoService.obtener(-3, true));
+
+    verifyNoInteractions(productoRepository);
   }
 }
