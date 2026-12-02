@@ -8,9 +8,12 @@ interface FarmerTopBarProps {
     menuAbierto: boolean;
     onMostrarMenu: () => void;
     mostrarMenuRef?: Ref<HTMLButtonElement>;
+    /** Texto de búsqueda: filtra el catálogo por nombre de producto. */
+    busqueda: string;
+    onBuscar: (valor: string) => void;
 }
 
-function FarmerTopBar({ menuAbierto, onMostrarMenu, mostrarMenuRef }: FarmerTopBarProps) {
+function FarmerTopBar({ menuAbierto, onMostrarMenu, mostrarMenuRef, busqueda, onBuscar }: FarmerTopBarProps) {
     return (
         <header className="fh-topbar">
             {!menuAbierto && (
@@ -27,7 +30,7 @@ function FarmerTopBar({ menuAbierto, onMostrarMenu, mostrarMenuRef }: FarmerTopB
                 </button>
             )}
 
-            {/* La búsqueda es solo visual: acepta texto, pero no sugiere ni busca todavía. */}
+            {/* Busca por nombre de producto en el catálogo (parámetro `texto`). */}
             <form
                 role="search"
                 className="fh-search"
@@ -37,8 +40,11 @@ function FarmerTopBar({ menuAbierto, onMostrarMenu, mostrarMenuRef }: FarmerTopB
                 <input
                     type="search"
                     name="busqueda"
+                    value={busqueda}
+                    onChange={(e) => onBuscar(e.target.value)}
                     placeholder="Verduras..."
                     aria-label="Buscar productos"
+                    maxLength={100}
                     autoComplete="off"
                 />
             </form>
