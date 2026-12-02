@@ -184,7 +184,17 @@ Están configurados en **Settings → Secrets and variables → Actions**. Los c
 
 ### Base de datos de staging
 
-El esquema está en `backend/src/main/resources/schema.sql` (14 tablas) y las 7 categorías de producto se cargan por separado. Si el esquema cambia, el script debe actualizarse también en Supabase de forma manual, porque el CD no migra la base de datos.
+El esquema se gestiona con **Flyway**. Las migraciones están en `backend/src/main/resources/db/migration/`:
+
+| Migración | Contenido |
+| :--- | :--- |
+| `V1__esquema_inicial.sql` | Las 14 tablas (antes `schema.sql`) |
+| `V2__categorias_iniciales.sql` | Las 7 categorías de producto, con los ids que usa el frontend |
+
+El backend aplica las migraciones pendientes al arrancar, así que cada despliegue deja la base de datos al día. Una base vacía (producción) ejecuta todas. Una base que ya tenía las tablas sin historial de Flyway (local y staging) se marca como versión 1 la primera vez (`spring.flyway.baseline-on-migrate`) y solo recibe las siguientes.
+
+> [!IMPORTANT]
+> Para cambiar el esquema se crea un archivo nuevo (`V3__descripcion.sql`, `V4__...`). Nunca se edita una migración que ya se aplicó: Flyway detecta el cambio y el backend no arranca. Las pruebas usan H2 con el esquema de Hibernate y no ejecutan las migraciones.
 
 ### Notas
 

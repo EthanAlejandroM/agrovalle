@@ -7,7 +7,6 @@
     --fh-lima: #c0c86b;       /* Subrayado y elección de navbar */
     --fh-ink: #386641;        /* Títulos y texto */
     --fh-muted: #8fa894;      /* Texto secundario */
-    --fh-star: #ffc30f;       /* Calificaciones */
     --fh-white: #fffef9;      /* Texto en navbar */
     --fh-red: #bc4749;        /* Botones, precio y texto importante */
     --fh-red-dark: #a53d3f;
@@ -26,8 +25,22 @@
 
 .fh :where(ul) { list-style: none; margin: 0; padding: 0; }
 
+/* Texto solo para lectores de pantalla */
+.fh .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+}
+
 .fh button:focus-visible,
-.fh input:focus-visible {
+.fh input:focus-visible,
+.fh select:focus-visible {
     outline: 3px solid var(--fh-ink);
     outline-offset: 2px;
 }
@@ -121,6 +134,9 @@
 
 .fh-nav__link:hover { background: rgb(255 254 249 / 0.14); }
 
+/* Las opciones con página son enlaces: se ven igual que los botones */
+a.fh-nav__link { text-decoration: none; cursor: pointer; }
+
 .fh-nav__link.is-active {
     background: var(--fh-lima);
     color: var(--fh-ink);
@@ -138,7 +154,17 @@
     background: var(--fh-lima);
 }
 
-.fh-nav__icon { flex: none; width: 36px; height: 30px; object-fit: contain; }
+/* El ícono es el SVG usado como máscara, pintado con el color del texto del enlace
+   (blanco inactivo, verde activo), sin importar el color con el que se exportó. */
+.fh-nav__icon {
+    display: block;
+    flex: none;
+    width: 36px;
+    height: 30px;
+    background-color: currentColor;
+    -webkit-mask: var(--icono) center / contain no-repeat;
+    mask: var(--icono) center / contain no-repeat;
+}
 
 .fh-sidebar__foot { align-self: end; padding-top: 16px; }
 
@@ -348,10 +374,25 @@
 
 .fh-cat img { width: 72px; height: 56px; object-fit: contain; }
 
+/* Categoría con la que se está filtrando */
+.fh-cat.is-active {
+    background: var(--fh-red);
+    color: var(--fh-white);
+    box-shadow: 0 6px 14px rgb(188 71 73 / 0.35);
+}
+
 /* ===== Título y herramientas de filtro ===== */
 
 .fh-title {
     margin: 28px 0 14px;
+    font-size: 1.4rem;
+    font-weight: 700;
+    line-height: 1.25;
+}
+
+/* "Categorias" encima de las tarjetas de categoría (inventario) */
+.fh-subtitle {
+    margin: 18px 0 12px;
     font-size: 1.4rem;
     font-weight: 700;
     line-height: 1.25;
@@ -373,8 +414,6 @@
     gap: 12px 26px;
 }
 
-.fh-filters__group { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
-
 .fh-filters__label {
     display: inline-flex;
     align-items: center;
@@ -384,6 +423,14 @@
     font-weight: 700;
 }
 
+.fh-filters__group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 14px;
+}
+
+/* Rango de fechas de cosecha: solo visual hasta que el catálogo filtre por fecha */
 .fh-daterange {
     display: flex;
     align-items: center;
@@ -395,10 +442,10 @@
     box-shadow: 0 1px 3px rgb(56 102 65 / 0.1);
 }
 
-.fh-daterange.is-invalid { box-shadow: 0 0 0 2px var(--fh-red); }
+.fh-daterange.is-disabled { opacity: 0.6; cursor: not-allowed; }
 .fh-daterange__sep { font-weight: 700; }
 
-.fh-date { display: flex; align-items: center; gap: 8px; position: relative; cursor: pointer; }
+.fh-date { display: flex; align-items: center; gap: 8px; color: var(--fh-ink); }
 
 .fh-date input {
     width: 7.6rem;
@@ -407,17 +454,77 @@
     color: var(--fh-ink);
     font: inherit;
     font-size: 0.95rem;
+}
+
+.fh-date input:disabled { cursor: not-allowed; }
+
+.fh-soon {
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: #ece6d3;
+    color: var(--fh-muted);
+    font-size: 0.8rem;
+    font-weight: 700;
+}
+
+/* "Filtros:" despliega u oculta el recuadro de municipio y orden */
+.fh-filters__toggle {
+    padding: 4px 2px;
+    border: 0;
+    background: none;
+    font-family: inherit;
     cursor: pointer;
 }
 
-.fh-date input::-webkit-calendar-picker-indicator {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    opacity: 0;
-    cursor: pointer;
+.fh-filters__toggle:hover,
+.fh-filters__toggle.is-open { color: var(--fh-ink); }
+
+.fh-filters__chevron { transition: transform 0.2s ease; }
+.fh-filters__toggle.is-open .fh-filters__chevron { transform: rotate(180deg); }
+
+.fh-filters__count {
+    display: inline-grid;
+    place-items: center;
+    min-width: 22px;
+    height: 22px;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: var(--fh-ink);
+    color: var(--fh-white);
+    font-size: 0.8rem;
 }
+
+.fh-filterbox[hidden] { display: none; }
+
+.fh-filterbox {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 14px;
+    min-height: 42px;
+    padding: 4px 14px;
+    border-radius: 10px;
+    background: var(--fh-white);
+    box-shadow: 0 1px 3px rgb(56 102 65 / 0.1);
+}
+
+.fh-filterbox__sep { align-self: stretch; width: 1px; margin: 6px 0; background: #ddd6c2; }
+
+.fh-field { display: flex; align-items: center; gap: 8px; color: var(--fh-ink); }
+
+.fh-field input,
+.fh-field select {
+    min-height: 34px;
+    border: 0;
+    background: transparent;
+    color: var(--fh-ink);
+    font: inherit;
+    font-size: 0.95rem;
+}
+
+.fh-field input { width: 9.5rem; }
+.fh-field input::placeholder { color: #a9a493; opacity: 1; }
+.fh-field select { cursor: pointer; }
 
 .fh-link-btn {
     padding: 4px 2px;
@@ -428,14 +535,6 @@
     font-weight: 600;
     text-decoration: underline;
     text-underline-offset: 3px;
-}
-
-.fh-filters__error {
-    flex-basis: 100%;
-    margin: -4px 0 0;
-    color: var(--fh-red);
-    font-size: 0.875rem;
-    font-weight: 500;
 }
 
 /* ===== Paginación ===== */
@@ -477,6 +576,25 @@
     box-shadow: 0 1px 4px rgb(56 102 65 / 0.16);
 }
 
+/* Toda la tarjeta es un enlace al detalle del producto */
+.fh-card-link {
+    display: block;
+    height: 100%;
+    border-radius: 12px;
+    color: inherit;
+    text-decoration: none;
+}
+
+.fh-card-link .fh-card { transition: transform 0.15s ease, box-shadow 0.15s ease; }
+
+.fh-card-link:hover .fh-card,
+.fh-card-link:focus-visible .fh-card {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 16px rgb(56 102 65 / 0.22);
+}
+
+.fh-card-link:focus-visible { outline: 3px solid var(--fh-ink); outline-offset: 3px; }
+
 .fh-card__img {
     display: block;
     width: 100%;
@@ -511,14 +629,128 @@
     white-space: nowrap;
 }
 
-.fh-card__meta { margin: 4px 0 0; color: #8a8a8a; font-size: 0.92rem; }
+.fh-card__meta {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    margin: 4px 0 0;
+    overflow: hidden;
+    color: #8a8a8a;
+    font-size: 0.92rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
 
-.fh-card__bottom { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; }
+.fh-card__meta svg,
+.fh-card__stock svg { flex: none; }
+
+.fh-card__bottom { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .fh-card__bottom .fh-card__meta { margin-top: 2px; }
 
-.fh-stars { display: flex; gap: 1px; flex: none; }
-.fh-stars svg.is-on { fill: var(--fh-star); stroke: var(--fh-star); }
-.fh-stars svg.is-off { fill: none; stroke: #d8d1bc; }
+/* Cantidad disponible (suma de los lotes con stock) */
+.fh-card__stock {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 4px;
+    margin-top: 2px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: #eef3e4;
+    color: var(--fh-ink);
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+/* ===== Tarjeta del inventario (Mis productos) ===== */
+
+.fh-inv { display: flex; flex-direction: column; }
+
+.fh-inv__body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    padding: 8px 12px 12px;
+}
+
+.fh-inv__row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.fh-inv__name {
+    min-width: 0;
+    margin: 0;
+    overflow: hidden;
+    color: var(--fh-ink);
+    font-size: 1rem;
+    font-weight: 700;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.fh-inv__price { flex: none; color: var(--fh-red); font-size: 1.45rem; font-weight: 700; line-height: 1.2; }
+.fh-inv__stock { color: var(--fh-muted); font-size: 0.95rem; font-weight: 700; }
+.fh-inv__unit { flex: none; color: #9a9a9a; font-size: 0.95rem; }
+
+/* Producto sin stock: la etiqueta reemplaza al stock */
+.fh-inv__agotado {
+    padding: 2px 10px;
+    border-radius: 999px;
+    background: #f6dcdc;
+    color: var(--fh-red-dark);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+}
+
+.fh-inv.is-agotado .fh-card__img { filter: grayscale(0.6); opacity: 0.75; }
+
+.fh-inv__edit {
+    width: 100%;
+    min-height: 36px;
+    margin-top: auto;
+    border: 0;
+    border-radius: 999px;
+    background: var(--fh-red);
+    color: #fff;
+    font: inherit;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.fh-inv__row + .fh-inv__edit { margin-top: 10px; }
+.fh-inv__edit:hover:not(:disabled) { background: var(--fh-red-dark); }
+
+/* "Editar" queda deshabilitado hasta tener la pantalla de edición */
+.fh-inv__edit:disabled { opacity: 0.55; cursor: not-allowed; }
+
+/* Mientras llega una página nueva se atenúa la actual */
+.fh-grid.is-updating { opacity: 0.55; transition: opacity 0.2s ease; }
+
+/* Tarjetas de carga */
+.fh-card--skeleton .fh-card__img,
+.fh-card--skeleton .fh-card__body span {
+    display: block;
+    background: #ebe4d2;
+    animation: fh-pulso 1.2s ease-in-out infinite;
+}
+
+.fh-card--skeleton .fh-card__body span { height: 14px; margin: 8px 0; border-radius: 6px; }
+.fh-card--skeleton .fh-card__body span:first-child { width: 70%; height: 20px; }
+.fh-card--skeleton .fh-card__body span:last-child { width: 45%; }
+
+@keyframes fh-pulso { 50% { opacity: 0.5; } }
+
+@media (prefers-reduced-motion: reduce) {
+    .fh-card--skeleton .fh-card__img,
+    .fh-card--skeleton .fh-card__body span { animation: none; }
+}
 
 /* ===== Estado vacío ===== */
 
@@ -686,7 +918,12 @@
     .fh-icon-btn { width: 40px; height: 40px; }
 }
 
-@media (max-width: 419px) {
+@media (max-width: 479px) {
+    /* Los filtros ocupan todo el ancho, uno debajo del otro */
+    .fh-filterbox { width: 100%; flex-direction: column; align-items: stretch; padding: 4px 12px; }
+    .fh-filterbox__sep { width: auto; height: 1px; margin: 0; }
+    .fh-field input,
+    .fh-field select { flex: 1 1 0; width: auto; min-width: 0; }
     .fh-filters__group { width: 100%; }
     .fh-daterange { width: 100%; gap: 6px; padding: 4px 10px; }
     .fh-date { flex: 1 1 0; min-width: 0; gap: 4px; }
@@ -712,5 +949,9 @@
     .fh-main,
     .fh-fab__label,
     .fh-fab__plus,
-    .fh-cat { transition: none; }
+    .fh-cat,
+    .fh-filters__chevron,
+    .fh-card-link .fh-card { transition: none; }
+    .fh-card-link:hover .fh-card,
+    .fh-card-link:focus-visible .fh-card { transform: none; }
 }

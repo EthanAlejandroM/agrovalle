@@ -120,4 +120,48 @@ class CatalogoControllerSeguridadTest {
 
     verify(catalogoService).listar(any(), eq(false));
   }
+
+  // ---------- Detalle: GET /api/v1/catalogo/{idProducto} ----------
+
+  @Test
+  @DisplayName("Detalle sin token: 401 y no llega al servicio")
+  void detalleSinToken() throws Exception {
+    mockMvc.perform(get(URL + "/7")).andExpect(status().isUnauthorized());
+
+    verifyNoInteractions(catalogoService);
+  }
+
+  @Test
+  @DisplayName("Detalle con token inválido: 401 y no llega al servicio")
+  void detalleTokenInvalido() throws Exception {
+    when(jwtService.extractUsername("token.invalido"))
+        .thenThrow(new MalformedJwtException("token mal formado"));
+
+    mockMvc.perform(get(URL + "/7").header(HttpHeaders.AUTHORIZATION, "Bearer token.invalido"))
+        .andExpect(status().isUnauthorized());
+
+    verifyNoInteractions(catalogoService);
+  }
+
+  @Test
+  @DisplayName("Detalle como comprador: 200 y el servicio recibe puedeComprar = true")
+  void detalleComprador() throws Exception {
+    tokenValidoDe(TipoUsuario.COMPRADOR);
+
+    mockMvc.perform(get(URL + "/7").header(HttpHeaders.AUTHORIZATION, "Bearer " + TOKEN))
+        .andExpect(status().isOk());
+
+    verify(catalogoService).obtener(7, true);
+  }
+
+  @Test
+  @DisplayName("Detalle como agricultor: 200 y el servicio recibe puedeComprar = false")
+  void detalleAgricultor() throws Exception {
+    tokenValidoDe(TipoUsuario.AGRICULTOR);
+
+    mockMvc.perform(get(URL + "/7").header(HttpHeaders.AUTHORIZATION, "Bearer " + TOKEN))
+        .andExpect(status().isOk());
+
+    verify(catalogoService).obtener(7, false);
+  }
 }

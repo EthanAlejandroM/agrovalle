@@ -18,6 +18,7 @@ import com.agrovalle.dto.request.CatalogoConsultaSolicitud;
 import com.agrovalle.dto.response.PaginaRespuesta;
 import com.agrovalle.dto.response.ProductoCatalogoRespuesta;
 import com.agrovalle.exception.CategoriaNoEncontradaException;
+import com.agrovalle.exception.ProductoNoEncontradoException;
 import com.agrovalle.service.CatalogoService;
 import java.lang.reflect.RecordComponent;
 import java.math.BigDecimal;
@@ -43,7 +44,7 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 @WebMvcTest(CatalogoController.class)
 @ActiveProfiles("test")
 @AutoConfigureMockMvc(addFilters = false)
-@DisplayName("CatalogoController - GET /api/v1/catalogo (HU-20)")
+@DisplayName("CatalogoController - GET /api/v1/catalogo y /api/v1/catalogo/{idProducto} (HU-20)")
 class CatalogoControllerTest {
 
   private static final String URL = "/api/v1/catalogo";
@@ -281,6 +282,77 @@ class CatalogoControllerTest {
   @DisplayName("No hay endpoints de escritura: POST responde 405")
   void sinEscritura() throws Exception {
     consultar("AGRICULTOR", post(URL)).andExpect(status().isMethodNotAllowed());
+    consultar("AGRICULTOR", post(URL + "/7")).andExpect(status().isMethodNotAllowed());
+
+    verifyNoInteractions(catalogoService);
+  }
+
+  // ---------- Detalle: GET /api/v1/catalogo/{idProducto} ----------
+
+  private static ProductoCatalogoRespuesta tomate(boolean puedeComprar) {
+    return paginaConTomate(puedeComprar).contenido().get(0);
+  }
+
+  @Test
+  @DisplayName("Detalle como comprador: 200, no-store y puedeComprar = true")
+  void detalleComoComprador() throws Exception {
+    when(catalogoService.obtener(7, true)).thenReturn(tomate(true));
+
+    consultar("COMPRADOR", get(URL + "/7"))
+        .andExpect(status().isOk())
+        .andExpect(header().string("Cache-Control", "no-store"))
+        .andExpect(jsonPath("$.idProducto").value(7))
+        .andExpect(jsonPath("$.nombre").value("Tomate chonto"))
+        .andExpect(jsonPath("$.tipoProducto").value("Hortaliza"))
+        .andExpect(jsonPath("$.categoria").value("Hortalizas"))
+        .andExpect(jsonPath("$.unidadMedida").value("KILOGRAMO"))
+        .andExpect(jsonPath("$.municipio").value("Dagua"))
+        .andExpect(jsonPath("$.cantidadDisponible").value(350.00))
+        .andExpect(jsonPath("$.nombreAgricultor").value("Finca El Paraíso"))
+        .andExpect(jsonPath("$.puedeComprar").value(true));
+  }
+
+  @Test
+  @DisplayName("Detalle como agricultor: 200 y puedeComprar = false")
+  void detalleComoAgricultor() throws Exception {
+    when(catalogoService.obtener(7, false)).thenReturn(tomate(false));
+
+    consultar("AGRICULTOR", get(URL + "/7"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.puedeComprar").value(false));
+
+    verify(catalogoService).obtener(7, false);
+  }
+
+  @Test
+  @DisplayName("Detalle sin datos sensibles del agricultor")
+  void detalleSinDatosSensibles() throws Exception {
+    when(catalogoService.obtener(7, true)).thenReturn(tomate(true));
+
+    consultar("COMPRADOR", get(URL + "/7"))
+        .andExpect(jsonPath("$.correo").doesNotExist())
+        .andExpect(jsonPath("$.documento").doesNotExist())
+        .andExpect(jsonPath("$.telefono").doesNotExist())
+        .andExpect(jsonPath("$.agricultor").doesNotExist());
+  }
+
+  @Test
+  @DisplayName("Detalle de un producto inexistente o sin stock: 404 PRODUCTO_NO_ENCONTRADO")
+  void detalleInexistente() throws Exception {
+    when(catalogoService.obtener(99, true))
+        .thenThrow(new ProductoNoEncontradoException("No hay un producto disponible."));
+
+    consultar("COMPRADOR", get(URL + "/99"))
+        .andExpect(status().isNotFound())
+        .andExpect(jsonPath("$.codigo").value("PRODUCTO_NO_ENCONTRADO"));
+  }
+
+  @Test
+  @DisplayName("Detalle con un id que no es número: 400 PARAMETRO_INVALIDO")
+  void detalleIdNoNumerico() throws Exception {
+    consultar("COMPRADOR", get(URL + "/abc"))
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.codigo").value("PARAMETRO_INVALIDO"));
 
     verifyNoInteractions(catalogoService);
   }

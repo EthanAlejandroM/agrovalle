@@ -154,6 +154,26 @@ public class CatalogoSteps {
         .andReturn();
   }
 
+  @Cuando("el comprador abre el detalle de {string}")
+  public void compradorAbreDetalle(String producto) throws Exception {
+    consultarDetalle(comprador.token(), String.valueOf(idDe(idsProducto, producto)));
+  }
+
+  @Cuando("el agricultor {string} abre el detalle de {string}")
+  public void agricultorAbreDetalle(String agricultor, String producto) throws Exception {
+    consultarDetalle(sesionDe(agricultor).token(), String.valueOf(idDe(idsProducto, producto)));
+  }
+
+  @Cuando("el comprador abre el detalle del producto con id {string}")
+  public void compradorAbreDetalleDeId(String idProducto) throws Exception {
+    consultarDetalle(comprador.token(), idProducto);
+  }
+
+  @Cuando("un visitante sin sesión abre el detalle de {string}")
+  public void visitanteAbreDetalle(String producto) throws Exception {
+    consultarDetalle(null, String.valueOf(idDe(idsProducto, producto)));
+  }
+
   @Cuando("un visitante sin sesión consulta el catálogo")
   public void visitanteConsulta() throws Exception {
     consultar(null, "");
@@ -189,14 +209,20 @@ public class CatalogoSteps {
 
   @Entonces("el catálogo muestra {string} con estos datos:")
   public void comprobarDatos(String producto, Map<String, String> esperados) throws Exception {
-    Map<String, Object> mostrado = productoMostrado(producto);
+    comprobarCampos(productoMostrado(producto), esperados, producto);
+  }
 
+  /** Compara cada campo esperado; los números, por valor (2500 = 2500.00). */
+  private static void comprobarCampos(
+      Map<String, Object> mostrado, Map<String, String> esperados, String origen) {
     for (Map.Entry<String, String> esperado : esperados.entrySet()) {
       Object valor = mostrado.get(esperado.getKey());
-      String detalle = esperado.getKey() + " de " + producto;
+      String detalle = esperado.getKey() + " de " + origen;
       if (valor instanceof Number) {
         assertEquals(0, new BigDecimal(esperado.getValue())
             .compareTo(new BigDecimal(valor.toString())), detalle + ": " + valor);
+      } else if (valor instanceof Boolean) {
+        assertEquals(Boolean.valueOf(esperado.getValue()), valor, detalle);
       } else {
         assertEquals(esperado.getValue(), valor, detalle);
       }
@@ -239,6 +265,20 @@ public class CatalogoSteps {
     }
   }
 
+  @Entonces("el detalle muestra estos datos:")
+  public void comprobarDetalle(Map<String, String> esperados) throws Exception {
+    Map<String, Object> mostrado = JsonPath.read(cuerpo(), "$");
+    comprobarCampos(mostrado, esperados, "el detalle");
+  }
+
+  @Entonces("el detalle no expone datos sensibles del agricultor")
+  public void comprobarDetalleSinDatosSensibles() throws Exception {
+    Map<String, Object> mostrado = JsonPath.read(cuerpo(), "$");
+    for (String campo : mostrado.keySet()) {
+      assertFalse(CAMPOS_SENSIBLES.contains(campo), "Campo sensible expuesto: " + campo);
+    }
+  }
+
   @Entonces("el catálogo permite comprar")
   public void comprobarPuedeComprar() throws Exception {
     comprobarPuedeComprar(true);
@@ -250,6 +290,19 @@ public class CatalogoSteps {
   }
 
   // ------------------------------------------------------------ Auxiliares
+
+  /** Token del agricultor registrado en el escenario (lo usa InventarioSteps). */
+  String tokenDeAgricultor(String agricultor) {
+    return sesionDe(agricultor).token();
+  }
+
+  /** Token del comprador del escenario (lo usa InventarioSteps). */
+  String tokenDeComprador() {
+    if (comprador == null) {
+      throw new IllegalStateException("No se registró el comprador del escenario.");
+    }
+    return comprador.token();
+  }
 
   private Sesion registrarEIniciarSesion(String nombre, String municipio, String rol)
       throws Exception {
@@ -297,6 +350,11 @@ public class CatalogoSteps {
       }
     }
     resultado = mockMvc.perform(conToken(peticion, token)).andReturn();
+  }
+
+  /** GET /api/v1/catalogo/{idProducto}; el id va como texto para probar valores inválidos. */
+  private void consultarDetalle(String token, String idProducto) throws Exception {
+    resultado = mockMvc.perform(conToken(get(URL_CATALOGO + "/" + idProducto), token)).andReturn();
   }
 
   private MockHttpServletRequestBuilder conToken(

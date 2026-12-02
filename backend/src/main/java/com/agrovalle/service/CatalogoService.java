@@ -5,6 +5,7 @@ import com.agrovalle.dto.response.PaginaRespuesta;
 import com.agrovalle.dto.response.ProductoCatalogoRespuesta;
 import com.agrovalle.enums.OrdenCatalogo;
 import com.agrovalle.exception.CategoriaNoEncontradaException;
+import com.agrovalle.exception.ProductoNoEncontradoException;
 import com.agrovalle.repository.CategoriaProductoRepository;
 import com.agrovalle.repository.CriteriosCatalogo;
 import com.agrovalle.repository.ProductoCatalogoFila;
@@ -70,6 +71,29 @@ public class CatalogoService {
         .toList();
 
     return PaginaRespuesta.de(pagina, contenido);
+  }
+
+  /**
+   * Detalle de un producto del catálogo (vista al hacer clic en una tarjeta).
+   * Solo se muestra si tiene stock disponible, igual que en el listado; si no
+   * existe, no es positivo o se agotó, responde 404 PRODUCTO_NO_ENCONTRADO.
+   *
+   * @param idProducto id del producto
+   * @param puedeComprar {@code true} si el usuario autenticado es comprador
+   */
+  @Transactional(readOnly = true)
+  public ProductoCatalogoRespuesta obtener(Integer idProducto, boolean puedeComprar) {
+    if (idProducto == null || idProducto <= 0) {
+      throw productoNoEncontrado(idProducto);
+    }
+    return productoRepository.buscarProductoCatalogo(idProducto)
+        .map(fila -> aRespuesta(fila, puedeComprar))
+        .orElseThrow(() -> productoNoEncontrado(idProducto));
+  }
+
+  private static ProductoNoEncontradoException productoNoEncontrado(Integer idProducto) {
+    return new ProductoNoEncontradoException(
+        "No hay un producto disponible en el catálogo con id " + idProducto + ".");
   }
 
   private static ProductoCatalogoRespuesta aRespuesta(

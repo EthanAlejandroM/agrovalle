@@ -1,5 +1,6 @@
 package com.agrovalle.repository;
 
+import java.util.Optional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
@@ -18,4 +19,12 @@ public interface CatalogoConsultaRepository {
    *     fija {@link CriteriosCatalogo#orden()})
    */
   Page<ProductoCatalogoFila> buscarCatalogo(CriteriosCatalogo criterios, Pageable pageable);
+
+  /**
+   * Un producto del catálogo, con los mismos datos y la misma regla de stock que
+   * el listado: si no existe o ya no tiene stock disponible, no se encuentra.
+   *
+   * @param idProducto id del producto
+   */
+  Optional<ProductoCatalogoFila> buscarProductoCatalogo(Integer idProducto);
 }

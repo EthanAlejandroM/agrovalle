@@ -68,8 +68,9 @@ public class SecurityConfig {
             .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
             .requestMatchers("/api/v1/auth/register", "/api/v1/auth/login")
             .permitAll()
-            // HU-20 (V-20.2): el catálogo lo consultan compradores y agricultores.
-            .requestMatchers(HttpMethod.GET, "/api/v1/catalogo")
+            // HU-20 (V-20.2): el catálogo y el detalle de cada producto los
+            // consultan compradores y agricultores.
+            .requestMatchers(HttpMethod.GET, "/api/v1/catalogo", "/api/v1/catalogo/*")
             .hasAnyRole(TipoUsuario.COMPRADOR.name(), TipoUsuario.AGRICULTOR.name())
             .anyRequest().authenticated())
         .addFilterBefore(

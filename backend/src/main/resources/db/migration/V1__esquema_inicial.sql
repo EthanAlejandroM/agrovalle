@@ -1,18 +1,9 @@
-SET statement_timeout = 0;
-SET lock_timeout = 0;
-SET idle_in_transaction_session_timeout = 0;
-SET transaction_timeout = 0;
-SET client_encoding = 'UTF8';
-SET standard_conforming_strings = on;
-SELECT pg_catalog.set_config('search_path', '', false);
-SET check_function_bodies = false;
-SET xmloption = content;
-SET client_min_messages = warning;
-SET row_security = off;
-
-SET default_tablespace = '';
-
-SET default_table_access_method = heap;
+-- Esquema inicial de AgroValle Connect (antes schema.sql).
+-- Flyway lo ejecuta una sola vez sobre una base de datos vacía.
+-- Las bases que ya tenían las tablas (local y staging) se marcan como
+-- versión 1 sin ejecutarlo (spring.flyway.baseline-on-migrate).
+-- Los cambios futuros del esquema van en archivos nuevos (V3__..., V4__...),
+-- nunca editando este.
 
 CREATE TABLE public.carrito (
     "Id_carrito" integer NOT NULL,

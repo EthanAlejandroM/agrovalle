@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { MUNICIPIOS_VALLE } from "../constants/municipios";
+
 export const loginSchema = z.object({
     correo: z
         .string()
@@ -16,10 +18,10 @@ export const registroSchema = z
     .object({
         nombre: z.string().trim().min(1, "El nombre es obligatorio"),
 
-        ubicacionValle: z
-            .string()
-            .trim()
-            .min(1, "La ubicación es obligatoria"),
+        // Solo municipios de la lista: así el filtro por municipio del catálogo los encuentra.
+        ubicacionValle: z.enum(MUNICIPIOS_VALLE, {
+            error: "Selecciona tu municipio",
+        }),
 
         tipoDocumento: z.enum(["CC", "CE", "PASAPORTE"], {
             error: "Selecciona un tipo de documento",

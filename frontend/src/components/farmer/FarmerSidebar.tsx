@@ -1,24 +1,30 @@
-import type { Ref } from "react";
+import type { CSSProperties, Ref } from "react";
+import { Link } from "react-router-dom";
 import { ChevronLeft, LogOut, Settings } from "lucide-react";
 
+export type SeccionAgricultor = "inicio" | "inventario" | "estadisticas" | "ofertas" | "pedidos";
+
 interface NavItem {
-    id: string;
+    id: SeccionAgricultor;
     texto: string;
     icono: string;
-    activo?: boolean;
+    /** Página a la que lleva; sin ruta, la opción todavía no navega. */
+    ruta?: string;
 }
 
-// Solo "Inicio" existe por ahora; el resto de opciones todavía no navega a ninguna página.
+// Inicio e Inventario ya tienen página; el resto de opciones todavía no navega.
 const ITEMS: NavItem[] = [
-    { id: "inicio", texto: "Inicio", icono: "home.svg", activo: true },
-    { id: "inventario", texto: "Inventario", icono: "box.svg" },
+    { id: "inicio", texto: "Inicio", icono: "home.svg", ruta: "/inicio" },
+    { id: "inventario", texto: "Inventario", icono: "box.svg", ruta: "/inventario" },
     { id: "estadisticas", texto: "Estadísticas", icono: "stadistics.svg" },
     { id: "ofertas", texto: "Ofertas", icono: "offer.svg" },
-    { id: "transporte", texto: "Transporte", icono: "transport.svg" },
+    { id: "pedidos", texto: "Pedidos", icono: "transport.svg" },
 ];
 
 interface FarmerSidebarProps {
     abierto: boolean;
+    /** Sección resaltada en el menú. */
+    seccion: SeccionAgricultor;
     nombre: string;
     rol: string;
     onOcultar: () => void;
@@ -26,7 +32,7 @@ interface FarmerSidebarProps {
     ocultarRef?: Ref<HTMLButtonElement>;
 }
 
-function FarmerSidebar({ abierto, nombre, rol, onOcultar, onCerrarSesion, ocultarRef }: FarmerSidebarProps) {
+function FarmerSidebar({ abierto, seccion, nombre, rol, onOcultar, onCerrarSesion, ocultarRef }: FarmerSidebarProps) {
     return (
         <aside
             id="fh-sidebar"
@@ -56,22 +62,40 @@ function FarmerSidebar({ abierto, nombre, rol, onOcultar, onCerrarSesion, oculta
 
             <nav aria-label="Secciones">
                 <ul className="fh-nav">
-                    {ITEMS.map((item) => (
-                        <li key={item.id}>
-                            <button
-                                type="button"
-                                className={`fh-nav__link${item.activo ? " is-active" : ""}`}
-                                aria-current={item.activo ? "page" : undefined}
-                            >
-                                <img
-                                    src={`/assets/inicio/menu/${item.icono}`}
-                                    alt=""
+                    {ITEMS.map((item) => {
+                        const activo = item.id === seccion;
+                        const clase = `fh-nav__link${activo ? " is-active" : ""}`;
+                        // El SVG se usa como máscara y toma el color del texto del enlace:
+                        // blanco si la opción está inactiva y verde si está activa. Así no importa
+                        // el color con el que se exportó cada ícono (home.svg venía en verde).
+                        const contenido = (
+                            <>
+                                <span
                                     className="fh-nav__icon"
+                                    aria-hidden="true"
+                                    style={{ "--icono": `url(/assets/inicio/menu/${item.icono})` } as CSSProperties}
                                 />
                                 <span>{item.texto}</span>
-                            </button>
-                        </li>
-                    ))}
+                            </>
+                        );
+                        return (
+                            <li key={item.id}>
+                                {item.ruta ? (
+                                    <Link
+                                        to={item.ruta}
+                                        className={clase}
+                                        aria-current={activo ? "page" : undefined}
+                                    >
+                                        {contenido}
+                                    </Link>
+                                ) : (
+                                    <button type="button" className={clase}>
+                                        {contenido}
+                                    </button>
+                                )}
+                            </li>
+                        );
+                    })}
                 </ul>
             </nav>
 
