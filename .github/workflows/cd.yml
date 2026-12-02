@@ -1,0 +1,84 @@
+name: CD Production
+
+# Despliega a producción (Render + Supabase) cada vez que cambia main o se
+# publica un tag de versión. El Auto-Deploy de Render está desactivado: solo se
+# despliega cuando este workflow lo ordena, después de que pasan las pruebas.
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cd-production
+  cancel-in-progress: false
+
+jobs:
+  tests:
+    name: tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      DB_USERNAME: ci_user
+      DB_PASSWORD: ci_password
+    # El backend (pom.xml, src/, checkstyle.xml) vive en backend/.
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+          cache-dependency-path: backend/pom.xml
+      - name: Verify (tests + JaCoCo)
+        run: mvn --batch-mode --no-transfer-progress verify
+      - name: Checkstyle
+        run: mvn --batch-mode --no-transfer-progress checkstyle:check
+
+  deploy-production:
+    name: deploy-production
+    needs: tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      # El backend aplica las migraciones de Flyway al arrancar, así que la base
+      # de datos de producción queda al día con el mismo despliegue.
+      - name: Trigger backend deploy on Render
+        run: curl -fsS -X POST "${{ secrets.RENDER_PROD_DEPLOY_HOOK }}"
+
+      - name: Trigger frontend deploy on Render
+        run: curl -fsS -X POST "${{ secrets.RENDER_FRONTEND_DEPLOY_HOOK }}"
+
+      # Prueba de humo: el frontend responde 200 y un login con un usuario
+      # inexistente responde 401, lo que confirma que el backend consulta la
+      # base de datos (si la base no respondiera, sería 500).
+      - name: Smoke test production
+        env:
+          API_URL: ${{ secrets.PROD_API_URL }}
+          FRONTEND_URL: ${{ secrets.PROD_FRONTEND_URL }}
+        run: |
+          # Render tarda varios minutos en construir la imagen del backend.
+          sleep 240
+          for i in $(seq 1 30); do
+            front=$(curl -s -m 30 -o /dev/null -w "%{http_code}" "$FRONTEND_URL" || true)
+            api=$(curl -s -m 90 -o /dev/null -w "%{http_code}" -X POST \
+              "$API_URL/api/v1/auth/login" \
+              -H "Content-Type: application/json" \
+              -d '{"correo":"smoke@agrovalle.test","contrasena":"noexiste123"}' || true)
+            echo "Intento $i: frontend=$front api=$api"
+            if [ "$front" = "200" ] && [ "$api" = "401" ]; then
+              echo "Producción OK"
+              exit 0
+            fi
+            sleep 20
+          done
+          echo "Producción no respondió como se esperaba."
+          exit 1

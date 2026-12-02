@@ -147,14 +147,28 @@ export JWT_SECRET="$(openssl rand -base64 32)"
 
 ---
 
-## Despliegue continuo (CD) a staging
+## Despliegue continuo (CD)
 
-Cada vez que se hace merge a `develop`, GitHub Actions ejecuta las pruebas y, si pasan, despliega la aplicación al entorno de staging.
+Cada vez que se hace merge a `develop`, GitHub Actions ejecuta las pruebas y, si pasan, despliega la aplicación al entorno de staging. Con cada merge a `main` (o un tag `v*`) hace lo mismo en producción.
 
 | Entorno | Rama | Aplicación | Base de datos |
 |---|---|---|---|
 | Pruebas (CI) | cualquier rama | no se despliega | H2 en memoria |
-| **Staging** | `develop` | Render: https://agrovalle-staging.onrender.com | PostgreSQL en Supabase |
+| **Staging** | `develop` | Render: https://agrovalle-staging.onrender.com | PostgreSQL en Supabase (proyecto de pruebas) |
+| **Producción** | `main` | Render: backend https://agrovalle-pzz2.onrender.com y frontend `<URL del frontend>` | PostgreSQL en Supabase (proyecto de producción) |
+
+### Producción
+
+El workflow `.github/workflows/cd.yml` corre las pruebas y Checkstyle, llama a los Deploy Hooks de Render del backend (Docker) y del frontend (sitio estático) y hace una prueba de humo: el frontend debe responder 200 y `POST /api/v1/auth/login` con un usuario inexistente debe responder 401. Las credenciales de la base de datos y el `JWT_SECRET` de producción están **solo** en las variables de entorno del servicio de Render, no en GitHub.
+
+| Secreto (GitHub) | Descripción |
+|---|---|
+| `RENDER_PROD_DEPLOY_HOOK` | Deploy Hook del backend de producción |
+| `RENDER_FRONTEND_DEPLOY_HOOK` | Deploy Hook del frontend de producción |
+| `PROD_API_URL` | URL del backend de producción |
+| `PROD_FRONTEND_URL` | URL del frontend de producción |
+
+### Staging
 
 ### Flujo
 
