@@ -6,6 +6,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import AuthLayout from "../../components/auth/AuthLayout";
 import FormField from "../../components/auth/FormField";
 import PasswordInput from "../../components/auth/PasswordInput";
+import { MUNICIPIOS_VALLE } from "../../constants/municipios";
 import {
     registroSchema,
     type RegistroFormInput,
@@ -32,7 +33,6 @@ function SignupPage() {
         resolver: zodResolver(registroSchema),
         defaultValues: {
             nombre: "",
-            ubicacionValle: "",
             documento: "",
             telefono: "",
             correo: "",
@@ -96,9 +96,12 @@ function SignupPage() {
                             </FormField>
 
                             <FormField id="ubicacionValle" label="Ubicación" error={errors.ubicacionValle?.message}>
-                                <input id="ubicacionValle" type="text" placeholder="ej: El Zarzal"
+                                <select id="ubicacionValle" required defaultValue=""
                                     autoComplete="address-level2" {...describe("ubicacionValle")}
-                                    {...register("ubicacionValle")} />
+                                    {...register("ubicacionValle")}>
+                                    <option value="" disabled>Selecciona tu municipio</option>
+                                    {MUNICIPIOS_VALLE.map((m) => <option key={m} value={m}>{m}</option>)}
+                                </select>
                             </FormField>
 
                             <FormField id="tipoDocumento" label="Tipo de Documento" error={errors.tipoDocumento?.message}>

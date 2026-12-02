@@ -1,153 +1,123 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import BannerCarousel from "../../components/farmer/BannerCarousel";
 import CategoryCards from "../../components/farmer/CategoryCards";
-import FarmerSidebar from "../../components/farmer/FarmerSidebar";
-import FarmerTopBar from "../../components/farmer/FarmerTopBar";
-import HarvestFilters from "../../components/farmer/HarvestFilters";
+import CatalogFilters from "../../components/farmer/CatalogFilters";
+import FarmerLayout from "../../components/farmer/FarmerLayout";
 import Pagination from "../../components/farmer/Pagination";
+import ProductCard from "../../components/farmer/ProductCard";
 import ProductGrid from "../../components/farmer/ProductGrid";
-import PublishFab from "../../components/farmer/PublishFab";
-import { useProductosPublicados } from "../../hooks/useProductosPublicados";
-import { filtrarPorFechaCosecha } from "../../utils/productFilters";
-import { clearToken, getSession, type Session } from "../../utils/session";
-import "../../styles/farmer-home.css";
+import { CATEGORIAS } from "../../constants/categorias";
+import { useCatalogo } from "../../hooks/useCatalogo";
+import { useValorDiferido } from "../../hooks/useValorDiferido";
+import type { ApiErrorInfo } from "../../services/api";
+import type { OrdenCatalogo } from "../../types/catalogo";
+import { clearToken } from "../../utils/session";
 
-const PRODUCTOS_POR_PAGINA = 8;
-const ANCHO_ESCRITORIO = "(min-width: 900px)";
+// 12 llena filas completas con 4, 3 o 2 columnas.
+const PRODUCTOS_POR_PAGINA = 12;
+const ORDEN_POR_DEFECTO: OrdenCatalogo = "nombre_asc";
 
-/** Nombre del token si existe; si no, la parte local del correo con la primera en mayúscula. */
-function nombreVisible(session: Session | null): string {
-    if (session?.nombre) return session.nombre;
-    const local = session?.correo.split("@")[0] ?? "Agricultor";
-    return local.charAt(0).toUpperCase() + local.slice(1);
+/** Mensaje para la persona según el error del catálogo. */
+function mensajeDeError(error: ApiErrorInfo, idCategoria?: number): string {
+    if (error.codigo === "CATEGORIA_NO_ENCONTRADA") {
+        const nombre = CATEGORIAS.find((c) => c.idCategoria === idCategoria)?.texto;
+        return `La categoría ${nombre ? `"${nombre}" ` : ""}todavía no está disponible.`;
+    }
+    if (error.status === 403) return "Tu cuenta no tiene permiso para ver el catálogo.";
+    if (error.status === 400) return error.errores[0]?.mensaje ?? error.mensaje;
+    if (error.status === 0) return error.mensaje;
+    return "No pudimos cargar los productos. Inténtalo de nuevo.";
 }
 
 function FarmerHomePage() {
     const navigate = useNavigate();
-    const session = getSession();
-    const { productos } = useProductosPublicados();
 
-    // En escritorio el menú empieza abierto; en celular, cerrado.
-    const [menuAbierto, setMenuAbierto] = useState(() => window.matchMedia(ANCHO_ESCRITORIO).matches);
-    const [desde, setDesde] = useState("");
-    const [hasta, setHasta] = useState("");
+    // Filtros del catálogo (GET /api/v1/catalogo). La página de la interfaz empieza en 1.
+    const [busqueda, setBusqueda] = useState("");
+    const [municipio, setMunicipio] = useState("");
+    const [idCategoria, setIdCategoria] = useState<number | undefined>();
+    const [orden, setOrden] = useState<OrdenCatalogo>(ORDEN_POR_DEFECTO);
     const [pagina, setPagina] = useState(1);
 
-    // El foco acompaña al menú solo cuando la persona lo abre o lo cierra a mano.
-    const ocultarRef = useRef<HTMLButtonElement>(null);
-    const mostrarRef = useRef<HTMLButtonElement>(null);
-    const moverFoco = useRef(false);
+    // Lo que se escribe se consulta cuando la persona deja de teclear.
+    // El municipio se escoge de una lista, así que se consulta de una vez.
+    const texto = useValorDiferido(busqueda.trim());
 
+    const { datos, error, cargando, recargar } = useCatalogo({
+        pagina: pagina - 1,
+        tamano: PRODUCTOS_POR_PAGINA,
+        idCategoria,
+        municipio,
+        texto,
+        orden,
+    });
+
+    // Si el token venció o ya no es válido, el backend responde 401: se vuelve al login.
     useEffect(() => {
-        if (!moverFoco.current) return;
-        moverFoco.current = false;
-        (menuAbierto ? ocultarRef : mostrarRef).current?.focus();
-    }, [menuAbierto]);
+        if (error?.status === 401) {
+            clearToken();
+            navigate("/login", { replace: true });
+        }
+    }, [error, navigate]);
 
-    // Al cruzar el punto de corte, el menú se ajusta al tipo de pantalla.
-    useEffect(() => {
-        const consulta = window.matchMedia(ANCHO_ESCRITORIO);
-        const alCambiar = (e: MediaQueryListEvent) => setMenuAbierto(e.matches);
-        consulta.addEventListener("change", alCambiar);
-        return () => consulta.removeEventListener("change", alCambiar);
-    }, []);
+    // Si la página actual dejó de existir (p. ej. se agotó el stock de varios productos),
+    // se pasa a la última. Se ajusta durante el render, como recomienda React.
+    const totalPaginas = datos?.totalPaginas ?? 0;
+    if (!cargando && totalPaginas > 0 && pagina > totalPaginas) setPagina(totalPaginas);
 
-    // En celular el menú es un panel: Escape lo cierra.
-    useEffect(() => {
-        if (!menuAbierto) return;
-        const alPulsar = (e: KeyboardEvent) => {
-            if (e.key === "Escape" && !window.matchMedia(ANCHO_ESCRITORIO).matches) {
-                moverFoco.current = true;
-                setMenuAbierto(false);
-            }
-        };
-        window.addEventListener("keydown", alPulsar);
-        return () => window.removeEventListener("keydown", alPulsar);
-    }, [menuAbierto]);
+    const hayFiltros = Boolean(busqueda.trim() || municipio || idCategoria);
+    const filtrosModificados = hayFiltros || orden !== ORDEN_POR_DEFECTO;
 
-    const cambiarMenu = (abierto: boolean) => {
-        moverFoco.current = true;
-        setMenuAbierto(abierto);
-    };
-
-    const rangoInvalido = Boolean(desde && hasta && desde > hasta);
-
-    const filtrados = useMemo(
-        () => (rangoInvalido ? productos : filtrarPorFechaCosecha(productos, desde, hasta)),
-        [productos, desde, hasta, rangoInvalido]
-    );
-
-    const totalPaginas = Math.max(1, Math.ceil(filtrados.length / PRODUCTOS_POR_PAGINA));
-    const paginaActual = Math.min(pagina, totalPaginas);
-    const visibles = filtrados.slice(
-        (paginaActual - 1) * PRODUCTOS_POR_PAGINA,
-        paginaActual * PRODUCTOS_POR_PAGINA
-    );
-
-    const cambiarDesde = (valor: string) => { setDesde(valor); setPagina(1); };
-    const cambiarHasta = (valor: string) => { setHasta(valor); setPagina(1); };
-    const limpiarFechas = () => { setDesde(""); setHasta(""); setPagina(1); };
-
-    const cerrarSesion = () => {
-        clearToken();
-        navigate("/login", { replace: true });
+    // Cada filtro nuevo vuelve a la primera página.
+    const cambiarBusqueda = (valor: string) => { setBusqueda(valor); setPagina(1); };
+    const cambiarMunicipio = (valor: string) => { setMunicipio(valor); setPagina(1); };
+    const cambiarCategoria = (id: number | undefined) => { setIdCategoria(id); setPagina(1); };
+    const cambiarOrden = (valor: OrdenCatalogo) => { setOrden(valor); setPagina(1); };
+    const limpiarFiltros = () => {
+        setBusqueda("");
+        setMunicipio("");
+        setIdCategoria(undefined);
+        setOrden(ORDEN_POR_DEFECTO);
+        setPagina(1);
     };
 
     return (
-        <div className={`fh${menuAbierto ? " is-open" : ""}`}>
-            <FarmerSidebar
-                abierto={menuAbierto}
-                nombre={nombreVisible(session)}
-                rol="Agricultor"
-                onOcultar={() => cambiarMenu(false)}
-                onCerrarSesion={cerrarSesion}
-                ocultarRef={ocultarRef}
-            />
-            {menuAbierto && (
-                <div className="fh-backdrop" onClick={() => cambiarMenu(false)} aria-hidden="true" />
-            )}
+        <FarmerLayout seccion="inicio" busqueda={busqueda} onBuscar={cambiarBusqueda}>
+            <BannerCarousel />
+            <CategoryCards seleccionada={idCategoria} onSeleccionar={cambiarCategoria} />
 
-            <main className="fh-main">
-                <FarmerTopBar
-                    menuAbierto={menuAbierto}
-                    onMostrarMenu={() => cambiarMenu(true)}
-                    mostrarMenuRef={mostrarRef}
+            <h1 className="fh-title">Precios de referencia en el Valle del Cauca</h1>
+
+            <div className="fh-toolbar">
+                <CatalogFilters
+                    municipio={municipio}
+                    onMunicipio={cambiarMunicipio}
+                    orden={orden}
+                    onOrden={cambiarOrden}
+                    hayFiltros={filtrosModificados}
+                    onLimpiar={limpiarFiltros}
                 />
-
-                <BannerCarousel />
-                <CategoryCards />
-
-                <h1 className="fh-title">Precios de referencia en el Valle del Cauca</h1>
-
-                <div className="fh-toolbar">
-                    <HarvestFilters
-                        desde={desde}
-                        hasta={hasta}
-                        onDesde={cambiarDesde}
-                        onHasta={cambiarHasta}
-                        onLimpiar={limpiarFechas}
-                        rangoInvalido={rangoInvalido}
+                {totalPaginas > 1 && (
+                    <Pagination
+                        pagina={Math.min(pagina, totalPaginas)}
+                        totalPaginas={totalPaginas}
+                        onCambiar={setPagina}
                     />
-                    {totalPaginas > 1 && (
-                        <Pagination
-                            pagina={paginaActual}
-                            totalPaginas={totalPaginas}
-                            onCambiar={setPagina}
-                        />
-                    )}
-                </div>
+                )}
+            </div>
 
-                <ProductGrid
-                    productos={visibles}
-                    totalPublicados={productos.length}
-                    onLimpiarFiltros={limpiarFechas}
-                />
-            </main>
-
-            <PublishFab />
-        </div>
+            <ProductGrid
+                productos={datos?.contenido ?? null}
+                renderizar={(producto) => <ProductCard producto={producto} />}
+                actualizando={cargando}
+                error={error && error.status !== 401 ? mensajeDeError(error, idCategoria) : null}
+                onReintentar={recargar}
+                hayFiltros={hayFiltros}
+                onLimpiarFiltros={limpiarFiltros}
+            />
+        </FarmerLayout>
     );
 }
 

@@ -1,30 +1,36 @@
-const CATEGORIAS = [
-    { id: "legumbres", texto: "Legumbres y cereales", imagen: "legumbres-cereales.webp" },
-    { id: "cafe", texto: "Café y Cacao", imagen: "cafe-cacao.webp" },
-    { id: "frutos-secos", texto: "Frutos secos y semillas", imagen: "frutos-secos-semillas.webp" },
-    { id: "procesados", texto: "Procesados y conservas", imagen: "procesados-conservas.webp" },
-    { id: "verduras", texto: "Verduras", imagen: "verduras.webp" },
-    { id: "frutas", texto: "Frutas", imagen: "frutas.webp" },
-    { id: "especias", texto: "Especias y hierbas", imagen: "especias-hierbas.webp" },
-];
+import { CATEGORIAS } from "../../constants/categorias";
 
-/** Tarjetas de categoría. TODO: filtrar productos por categoría cuando haya productos publicados. */
-function CategoryCards() {
+interface CategoryCardsProps {
+    /** Categoría activa; sin valor se muestran todas. */
+    seleccionada?: number;
+    /** Al tocar la categoría activa se quita el filtro. */
+    onSeleccionar: (idCategoria: number | undefined) => void;
+}
+
+function CategoryCards({ seleccionada, onSeleccionar }: CategoryCardsProps) {
     return (
-        <ul className="fh-cats" aria-label="Categorías de productos">
-            {CATEGORIAS.map((categoria) => (
-                <li key={categoria.id}>
-                    <button type="button" className="fh-cat">
-                        <img
-                            src={`/assets/inicio/categorias/${categoria.imagen}`}
-                            alt=""
-                            width={72}
-                            height={56}
-                        />
-                        <span>{categoria.texto}</span>
-                    </button>
-                </li>
-            ))}
+        <ul className="fh-cats" aria-label="Filtrar por categoría">
+            {CATEGORIAS.map((categoria) => {
+                const activa = categoria.idCategoria === seleccionada;
+                return (
+                    <li key={categoria.idCategoria}>
+                        <button
+                            type="button"
+                            className={`fh-cat${activa ? " is-active" : ""}`}
+                            aria-pressed={activa}
+                            onClick={() => onSeleccionar(activa ? undefined : categoria.idCategoria)}
+                        >
+                            <img
+                                src={`/assets/inicio/categorias/${categoria.imagen}`}
+                                alt=""
+                                width={72}
+                                height={56}
+                            />
+                            <span>{categoria.texto}</span>
+                        </button>
+                    </li>
+                );
+            })}
         </ul>
     );
 }
