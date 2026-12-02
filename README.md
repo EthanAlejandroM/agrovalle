@@ -155,7 +155,7 @@ Cada vez que se hace merge a `develop`, GitHub Actions ejecuta las pruebas y, si
 |---|---|---|---|
 | Pruebas (CI) | cualquier rama | no se despliega | H2 en memoria |
 | **Staging** | `develop` | Render: https://agrovalle-staging.onrender.com | PostgreSQL en Supabase (proyecto de pruebas) |
-| **Producción** | `main` | Render: backend https://agrovalle-pzz2.onrender.com y frontend `<URL del frontend>` | PostgreSQL en Supabase (proyecto de producción) |
+| **Producción** | `main` | Render: backend https://agrovalle-pzz2.onrender.com y frontend https://frontend-k7yf.onrender.com | PostgreSQL en Supabase (proyecto de producción) |
 
 ### Producción
 
