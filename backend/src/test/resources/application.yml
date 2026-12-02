@@ -10,6 +10,10 @@ spring:
   sql:
     init:
       mode: never
+  # Las pruebas usan H2 con el esquema que genera Hibernate (create-drop);
+  # las migraciones son de PostgreSQL y no se ejecutan aquí.
+  flyway:
+    enabled: false
 
 jwt:
   # Clave de prueba local (32 bytes), solo para el contexto de tests.
