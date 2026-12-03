@@ -12,14 +12,7 @@ import { getSession, nombreVisible } from "../../utils/session";
 const TEXTO_OFERTAS =
     "¡Revisa las ofertas que los agricultores tienen para ti! Muy pronto vas a encontrar aquí descuentos en tubérculos, cereales y más.";
 
-/**
- * Inicio del comprador (T-20.22 y T-20.23, complemento de HU-20), según el diseño: saludo en la
- * barra superior, franja de ofertas, banners, categorías (HU-04), filtros con municipio (HU-15) y
- * los productos publicados por todos los agricultores (GET /api/v1/catalogo).
- *
- * Sin backend todavía (O-17): la franja de ofertas, la calificación y el botón del carrito de cada
- * producto se muestran con «Próximamente». El comprador no tiene el filtro de fechas de cosecha.
- */
+/** Inicio del comprador (HU-20): catálogo de todos los agricultores con filtros. */
 function BuyerHomePage() {
     const catalogo = useFiltrosCatalogo();
     const nombre = nombreVisible(getSession()).split(" ")[0];
@@ -32,7 +25,6 @@ function BuyerHomePage() {
             saludo={nombre ? `Hey ${nombre}!` : "Hola!"}
         >
             <div className="fh-buyer">
-                {/* Franja de ofertas del diseño: el texto se desplaza; sin backend todavía (O-17). */}
                 <div className="fh-ticker" data-proximamente="dentro">
                     <p className="fh-ticker__track">
                         <span>{TEXTO_OFERTAS}</span>

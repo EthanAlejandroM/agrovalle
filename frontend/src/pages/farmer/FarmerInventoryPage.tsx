@@ -18,10 +18,8 @@ import { clearToken } from "../../utils/session";
 // 12 llena filas completas con 4, 3 o 2 columnas.
 const PRODUCTOS_POR_PAGINA = 12;
 const ORDEN_POR_DEFECTO: OrdenCatalogo = "nombre_asc";
-/** Tiempo que se ve el aviso «producto publicado». */
 const DURACION_AVISO_MS = 2500;
 
-/** Mensaje para la persona según el error del inventario. */
 function mensajeDeError(error: ApiErrorInfo, idCategoria?: number): string {
     if (error.codigo === "CATEGORIA_NO_ENCONTRADA") {
         const nombre = CATEGORIAS.find((c) => c.idCategoria === idCategoria)?.texto;
@@ -35,27 +33,23 @@ function mensajeDeError(error: ApiErrorInfo, idCategoria?: number): string {
     return "No pudimos cargar tus productos. Inténtalo de nuevo.";
 }
 
-/**
- * Inventario del agricultor (GET /api/v1/productos/mios): todos los productos que publicó,
- * con o sin stock, con los mismos filtros del inicio salvo el municipio.
- */
+/** Inventario del agricultor: todos sus productos, con o sin stock. */
 function FarmerInventoryPage() {
     const navigate = useNavigate();
     const location = useLocation();
 
-    // Nombre del producto recién publicado (lo envía el formulario de publicación, T-02.13).
+    // Lo envía el formulario de publicación.
     const [publicado, setPublicado] = useState(
         () => (location.state as { publicado?: string } | null)?.publicado
     );
 
-    // El aviso se muestra una vez: se borra del historial para que no vuelva al recargar.
+    // Se borra del historial para que no vuelva a aparecer al recargar.
     useEffect(() => {
         if ((location.state as { publicado?: string } | null)?.publicado) {
             navigate(location.pathname, { replace: true, state: null });
         }
     }, [location, navigate]);
 
-    // Y se cierra solo a los 2,5 segundos (también se puede cerrar antes con la X).
     useEffect(() => {
         if (!publicado) return;
         const temporizador = window.setTimeout(() => setPublicado(undefined), DURACION_AVISO_MS);
@@ -77,7 +71,6 @@ function FarmerInventoryPage() {
         orden,
     });
 
-    // Si el token venció o ya no es válido, el backend responde 401: se vuelve al login.
     useEffect(() => {
         if (error?.status === 401) {
             clearToken();
@@ -85,14 +78,12 @@ function FarmerInventoryPage() {
         }
     }, [error, navigate]);
 
-    // Si la página actual dejó de existir, se pasa a la última.
     const totalPaginas = datos?.totalPaginas ?? 0;
     if (!cargando && totalPaginas > 0 && pagina > totalPaginas) setPagina(totalPaginas);
 
     const hayFiltros = Boolean(busqueda.trim() || idCategoria);
     const filtrosModificados = hayFiltros || orden !== ORDEN_POR_DEFECTO;
 
-    // Cada filtro nuevo vuelve a la primera página.
     const cambiarBusqueda = (valor: string) => { setBusqueda(valor); setPagina(1); };
     const cambiarCategoria = (id: number | undefined) => { setIdCategoria(id); setPagina(1); };
     const cambiarOrden = (valor: OrdenCatalogo) => { setOrden(valor); setPagina(1); };

@@ -25,17 +25,15 @@ import "../../styles/product-form.css";
 type Campo = keyof EditarProductoInput;
 type Paso = "imagen" | "producto" | "lote";
 
-/** Tiempo que se ve el aviso «cambios guardados». */
 const DURACION_AVISO_MS = 2500;
 
-/** Etiqueta con el asterisco rojo de campo obligatorio del diseño. */
 const obligatorio = (texto: string) => (
     <>
         {texto} <span className="pf-required" aria-hidden="true">*</span>
     </>
 );
 
-/** Dato que se muestra con forma de campo pero no se puede editar (sin foco ni cursor de escritura). */
+/** Dato con forma de campo que no se puede editar ni seleccionar. */
 function CampoFijo({ id, etiqueta, children, icono }: {
     id: string;
     etiqueta: ReactNode;
@@ -54,7 +52,6 @@ function CampoFijo({ id, etiqueta, children, icono }: {
     );
 }
 
-/** Valores del formulario a partir del producto y del lote abierto. */
 function valoresIniciales(producto: ProductoInventarioDetalle, lote?: LoteInventario): EditarProductoInput {
     return {
         precio: String(producto.precio),
@@ -63,7 +60,7 @@ function valoresIniciales(producto: ProductoInventarioDetalle, lote?: LoteInvent
     };
 }
 
-/** Un lote AGOTADO empieza con la cantidad disponible vacía: escribirla es reabastecerlo. */
+/** En un lote AGOTADO la cantidad disponible empieza vacía: escribirla lo reabastece. */
 function valoresLote(lote?: LoteInventario) {
     return {
         loteDisponible: lote && lote.estado === "DISPONIBLE" ? String(lote.cantidadDisponible) : "",
@@ -79,15 +76,7 @@ function mensajeDeCarga(error: ApiErrorInfo): string {
     return "No pudimos cargar el producto. Inténtalo de nuevo.";
 }
 
-/**
- * «Editar producto publicado» (T-13.25 a T-13.28, complemento de HU-13), según el diseño.
- *
- * - Del producto solo se editan el precio y la imagen (PATCH /productos/{id}); el resto se muestra.
- * - «Registro de lotes»: al hacer clic en una fila se despliega el lote. Lo que se puede editar
- *   depende de su estado (PATCH /productos/{id}/lotes/{idLote}): DISPONIBLE, solo la cantidad
- *   disponible; AGOTADO, reabastecerlo con cantidades y fecha.
- * - «Guardar cambios» envía solo lo que cambió: primero el producto y después el lote abierto.
- */
+/** «Editar producto publicado» (HU-13): precio, imagen y lotes según su estado. */
 function EditProductPage() {
     const navigate = useNavigate();
     const { idProducto } = useParams();
@@ -99,7 +88,6 @@ function EditProductPage() {
     const [paso, setPaso] = useState<Paso | null>(null);
     const [imagenSubida, setImagenSubida] = useState<{ archivo: File; url: string } | null>(null);
     const avisoRef = useRef<HTMLParagraphElement>(null);
-    // El efecto que rellena el formulario necesita el lote abierto sin volver a correr al cambiarlo.
     const loteAbiertoRef = useRef<number | null>(null);
 
     const {
@@ -116,15 +104,12 @@ function EditProductPage() {
         defaultValues: { precio: "", loteDisponible: "", loteProducida: "", loteFecha: "" },
     });
 
-    // Cada vez que llega el producto (al abrir la página o después de guardar), el formulario parte
-    // de los datos actuales.
     useEffect(() => {
         if (!producto) return;
         const lote = producto.lotes.find((l) => l.idLote === loteAbiertoRef.current);
         reset(valoresIniciales(producto, lote));
     }, [producto, reset]);
 
-    // Si el token venció o ya no es válido, el backend responde 401: se vuelve al login.
     useEffect(() => {
         if (error?.status === 401) {
             clearToken();
@@ -132,7 +117,6 @@ function EditProductPage() {
         }
     }, [error, navigate]);
 
-    // El aviso de éxito se cierra solo; el de error queda hasta el siguiente intento.
     useEffect(() => {
         if (aviso?.tipo !== "exito") return;
         const temporizador = window.setTimeout(() => setAviso(null), DURACION_AVISO_MS);
@@ -164,7 +148,7 @@ function EditProductPage() {
     const marcar = (campo: Campo, mensaje: string) =>
         setError(campo, { message: mensaje }, { shouldFocus: true });
 
-    /** Error del backend al guardar. `productoGuardado`: el precio o la imagen sí se guardaron. */
+    /** `productoGuardado`: el precio o la imagen sí se guardaron antes de fallar el lote. */
     const manejarError = (apiError: ApiErrorInfo, productoGuardado: boolean) => {
         const general = (texto: string) =>
             setAviso({
@@ -190,7 +174,6 @@ function EditProductPage() {
             case "CAMPO_NO_EDITABLE":
             case "CONFLICTO_CONCURRENCIA":
             case "LOTE_NO_ENCONTRADO":
-                // El lote cambió en el servidor (por ejemplo, por una compra): se recargan los datos.
                 general("El lote cambió mientras lo editabas, por ejemplo por una compra. "
                     + "Actualizamos los datos: revísalos e inténtalo de nuevo.");
                 recargar();
@@ -307,7 +290,6 @@ function EditProductPage() {
                 <fieldset className="pf-section" disabled={isSubmitting}>
                     <legend className="pf-section__title">Información general:</legend>
 
-                    {/* pf-grid--editar: el botón de la imagen va bajo el precio y la imagen a la derecha. */}
                     <div className="pf-grid pf-grid--editar">
                         <CampoFijo id="nombre" etiqueta="Nombre del producto:">{producto.nombre}</CampoFijo>
                         <CampoFijo id="categoria" etiqueta="Categoría del producto:">{producto.categoria}</CampoFijo>

@@ -12,11 +12,10 @@ interface NavItem {
     id: Seccion;
     texto: string;
     icono: string;
-    /** Página a la que lleva; sin ruta, la opción se muestra con «Próximamente» y no navega. */
+    /** Sin ruta, la opción se muestra con «Próximamente». */
     ruta?: string;
 }
 
-/** Opciones del menú de cada rol, en el orden del diseño. */
 const MENU: Record<Rol, NavItem[]> = {
     AGRICULTOR: [
         { id: "inicio", texto: "Inicio", icono: "home.svg", ruta: "/inicio" },
@@ -25,10 +24,9 @@ const MENU: Record<Rol, NavItem[]> = {
         { id: "ofertas", texto: "Ofertas", icono: "offer.svg" },
         { id: "pedidos", texto: "Pedidos", icono: "transport.svg" },
     ],
-    // «Mi carrito» se conecta con su página en HU-18; Ofertas y Mis pedidos, en otro sprint (O-17).
     COMPRADOR: [
         { id: "inicio", texto: "Inicio", icono: "home.svg", ruta: "/inicio" },
-        { id: "carrito", texto: "Mi carrito", icono: "cart.svg" },
+        { id: "carrito", texto: "Mi carrito", icono: "cart.svg", ruta: "/carrito" },
         { id: "ofertas", texto: "Ofertas", icono: "offer.svg" },
         { id: "mis-pedidos", texto: "Mis pedidos", icono: "transport.svg" },
     ],
@@ -36,7 +34,7 @@ const MENU: Record<Rol, NavItem[]> = {
 
 const TEXTO_ROL: Record<Rol, string> = { AGRICULTOR: "Agricultor", COMPRADOR: "Comprador" };
 
-/** Foto de perfil por defecto de cada rol (la base de datos no guarda foto de perfil). */
+/** La base de datos no guarda foto de perfil. */
 const FOTO_ROL: Record<Rol, string> = {
     AGRICULTOR: "/assets/profile/agricultor-default.webp",
     COMPRADOR: "/assets/profile/comprador-default.jpg",
@@ -44,17 +42,18 @@ const FOTO_ROL: Record<Rol, string> = {
 
 interface FarmerSidebarProps {
     abierto: boolean;
-    /** Sección resaltada en el menú. */
     seccion: Seccion;
     nombre: string;
-    /** Decide las opciones del menú y el texto bajo el nombre. */
     rol: Rol;
     onOcultar: () => void;
     onCerrarSesion: () => void;
     ocultarRef?: Ref<HTMLButtonElement>;
+    productosCarrito?: number;
 }
 
-function FarmerSidebar({ abierto, seccion, nombre, rol, onOcultar, onCerrarSesion, ocultarRef }: FarmerSidebarProps) {
+function FarmerSidebar({
+    abierto, seccion, nombre, rol, onOcultar, onCerrarSesion, ocultarRef, productosCarrito = 0,
+}: FarmerSidebarProps) {
     return (
         <aside
             id="fh-sidebar"
@@ -87,17 +86,24 @@ function FarmerSidebar({ abierto, seccion, nombre, rol, onOcultar, onCerrarSesio
                     {MENU[rol].map((item) => {
                         const activo = item.id === seccion;
                         const clase = `fh-nav__link${activo ? " is-active" : ""}`;
-                        // El SVG se usa como máscara y toma el color del texto del enlace:
-                        // blanco si la opción está inactiva y verde si está activa. Así no importa
-                        // el color con el que se exportó cada ícono (home.svg venía en verde).
+                        // El SVG es una máscara: toma el color del texto, así no importa con qué color se exportó.
                         const contenido = (
                             <>
-                                <span
-                                    className="fh-nav__icon"
-                                    aria-hidden="true"
-                                    style={{ "--icono": `url(/assets/inicio/menu/${item.icono})` } as CSSProperties}
-                                />
+                                <span className="fh-nav__icon-wrap" aria-hidden="true">
+                                    <span
+                                        className="fh-nav__icon"
+                                        style={{ "--icono": `url(/assets/inicio/menu/${item.icono})` } as CSSProperties}
+                                    />
+                                    {item.id === "carrito" && productosCarrito > 0 && (
+                                        <span className="fh-nav__badge">
+                                            {productosCarrito > 99 ? "99+" : productosCarrito}
+                                        </span>
+                                    )}
+                                </span>
                                 <span>{item.texto}</span>
+                                {item.id === "carrito" && productosCarrito > 0 && (
+                                    <span className="visually-hidden"> ({productosCarrito} productos)</span>
+                                )}
                             </>
                         );
                         return (
@@ -111,7 +117,6 @@ function FarmerSidebar({ abierto, seccion, nombre, rol, onOcultar, onCerrarSesio
                                         {contenido}
                                     </Link>
                                 ) : (
-                                    // Sin página todavía (O-17): deshabilitada, no navega y avisa «Próximamente».
                                     <button type="button" className={`${clase} is-soon`} aria-disabled="true"
                                         data-proximamente="dentro">
                                         {contenido}
@@ -139,7 +144,6 @@ function FarmerSidebar({ abierto, seccion, nombre, rol, onOcultar, onCerrarSesio
                     </div>
                 </div>
 
-                {/* Configuraciones todavía no tiene página (O-17) */}
                 <button type="button" className="fh-foot-link is-soon" aria-disabled="true"
                     data-proximamente="dentro">
                     <Settings size={22} aria-hidden="true" />

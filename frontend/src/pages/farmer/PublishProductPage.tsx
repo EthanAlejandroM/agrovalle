@@ -22,41 +22,31 @@ import "../../styles/product-form.css";
 
 type Campo = keyof PublicarProductoInput;
 
-/** Campos que el backend puede señalar en VALIDACION_FALLIDA y que existen en el formulario. */
 const CAMPOS_API: Campo[] = [
     "categoriaId", "nombre", "tipoProducto", "unidadMedida", "precio",
     "fechaCosecha", "cantidadProducida", "cantidadDisponible", "ubicacionLote",
 ];
 
-/** Categorías en orden alfabético para la lista desplegable. */
 const CATEGORIAS_ORDENADAS = [...CATEGORIAS].sort((a, b) => a.texto.localeCompare(b.texto, "es"));
 
 type Paso = "imagen" | "producto";
 
-/** Etiqueta con el asterisco rojo de campo obligatorio del diseño. */
 const obligatorio = (texto: string) => (
     <>
         {texto} <span className="pf-required" aria-hidden="true">*</span>
     </>
 );
 
-/**
- * «Publicar nuevo producto» (T-02.11 a T-02.14, complemento de HU-02), según el diseño:
- * información general del producto e información de su primer lote.
- *
- * Al publicar, primero sube la imagen (POST /productos/imagenes) y después registra el producto
- * con la URL (POST /productos). El código y el estado del lote los asigna el backend.
- */
+/** «Publicar nuevo producto» (HU-02): sube la imagen y registra el producto con su primer lote. */
 function PublishProductPage() {
     const navigate = useNavigate();
     const [errorGeneral, setErrorGeneral] = useState<string | null>(null);
     const [paso, setPaso] = useState<Paso | null>(null);
     const avisoRef = useRef<HTMLParagraphElement>(null);
 
-    // Si la imagen ya se subió y falla el registro del producto, al reintentar no se sube otra vez.
+    // Si falla el registro del producto, el reintento no vuelve a subir la imagen.
     const [imagenSubida, setImagenSubida] = useState<{ archivo: File; url: string } | null>(null);
 
-    // Lleva la vista hasta el aviso general cuando aparece.
     useEffect(() => {
         if (errorGeneral) avisoRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
     }, [errorGeneral]);
@@ -172,7 +162,6 @@ function PublishProductPage() {
         }
     };
 
-    // Si se llegó desde el inicio o el inventario, vuelve allí; con el enlace directo, al inventario.
     const volver = () => {
         const indice = (window.history.state as { idx?: number } | null)?.idx ?? 0;
         if (indice > 0) navigate(-1);
@@ -286,8 +275,7 @@ function PublishProductPage() {
                         </legend>
 
                         <div className="pf-grid">
-                            {/* El backend genera el código y deja el lote DISPONIBLE: no son campos,
-                                solo se muestran (sin foco, sin cursor de escritura y sin selección). */}
+                            {/* Código y estado los asigna el backend. */}
                             <div className="form-group">
                                 <span id="codigoLote-etiqueta" className="pf-label">Código lote:</span>
                                 <div className="pf-readonly" role="textbox" aria-readonly="true"

@@ -1,0 +1,250 @@
+/* Mi carrito (usa la paleta del inicio, --fh-*) */
+
+.ct {
+    display: grid;
+    gap: 22px;
+    max-width: 1060px;
+    color: var(--fh-ink);
+}
+
+.ct-card {
+    border-radius: 16px;
+    background: #fff;
+}
+
+/* ----- Tabla ----- */
+
+.ct-table { padding: 8px 24px 16px; }
+
+.ct-head,
+.ct-row {
+    display: grid;
+    grid-template-columns: minmax(0, 2.6fr) minmax(90px, 1fr) minmax(120px, 1fr) minmax(90px, 1fr) 48px;
+    align-items: center;
+    gap: 16px;
+}
+
+.ct-head {
+    padding: 22px 12px 18px;
+    border-bottom: 1px solid var(--fh-ink);
+    font-size: clamp(1.05rem, 1.6vw, 1.3rem);
+    font-weight: 700;
+}
+
+.ct-head span:not(:first-child) { text-align: center; }
+
+.ct-list { margin: 0; padding: 0; list-style: none; }
+
+.ct-row {
+    padding: 20px 12px;
+    border-bottom: 1px solid var(--fh-ink);
+}
+
+.ct-row--sin-stock { background: #fdf1ef; }
+
+.ct-product { display: flex; align-items: center; gap: clamp(14px, 3vw, 38px); min-width: 0; }
+
+.ct-product__img {
+    flex: none;
+    width: 94px;
+    height: 80px;
+    border-radius: 10px;
+    object-fit: cover;
+    background: #ebe4d2;
+}
+
+.ct-product__img--vacia { display: grid; place-items: center; color: #a9b79f; }
+
+.ct-product p { margin: 0; }
+.ct-product__name { font-size: 1.1rem; overflow-wrap: anywhere; }
+.ct-product__unit { color: var(--fh-muted); font-size: 1.05rem; }
+.ct-product__warning { color: var(--fh-red-dark); font-size: 0.85rem; font-weight: 600; }
+
+.ct-cell { margin: 0; font-size: 1.1rem; text-align: center; }
+
+.ct-qty {
+    display: inline-flex;
+    align-items: center;
+    overflow: hidden;
+    border: 1px solid #d4d4ce;
+    border-radius: 999px;
+}
+
+.ct-qty button {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--fh-ink);
+    cursor: pointer;
+}
+
+.ct-qty button:hover:not(:disabled) { background: #eef3ec; }
+.ct-qty button:disabled { opacity: 0.35; cursor: not-allowed; }
+
+.ct-qty input {
+    width: 38px;
+    height: 34px;
+    border: 0;
+    border-inline: 1px solid #d4d4ce;
+    background: transparent;
+    color: var(--fh-ink);
+    font: inherit;
+    font-size: 1.05rem;
+    text-align: center;
+}
+
+.ct-remove {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--fh-red);
+    cursor: pointer;
+}
+
+.ct-remove:hover:not(:disabled) { background: rgb(188 71 73 / 0.1); }
+.ct-remove:disabled { opacity: 0.4; cursor: progress; }
+
+.ct-clear {
+    display: block;
+    margin: 12px 0 0 auto;
+    padding: 4px 0;
+    border: 0;
+    background: none;
+    color: var(--fh-red);
+    font: inherit;
+    font-size: 1.15rem;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+}
+
+.ct-clear:disabled { opacity: 0.5; cursor: progress; }
+
+/* ----- Botones ----- */
+
+.ct-btn {
+    display: inline-grid;
+    place-items: center;
+    min-height: 48px;
+    padding: 0 40px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--fh-red);
+    color: #fff;
+    font: inherit;
+    font-size: 1.1rem;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.ct-btn:hover:not(:disabled) { background: var(--fh-red-dark); }
+.ct-btn:disabled { cursor: not-allowed; opacity: 0.6; }
+.ct-btn--grande { min-height: 58px; padding: 0 54px; font-size: 1.15rem; font-weight: 700; }
+
+.ct-btn:focus-visible,
+.ct-clear:focus-visible,
+.ct-remove:focus-visible,
+.ct-qty button:focus-visible { outline: 3px solid var(--fh-ink); outline-offset: 2px; }
+
+/* ----- Cupón ----- */
+
+.ct-coupon label { display: block; margin: 0 0 14px 4px; font-size: clamp(1.05rem, 1.6vw, 1.3rem); }
+.ct-coupon__row { display: flex; gap: 16px; max-width: 680px; }
+
+.ct-coupon input {
+    flex: 1;
+    min-width: 0;
+    height: 48px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 8px;
+    background: #fffdf6;
+}
+
+/* ----- Resumen ----- */
+
+.ct-summary { padding: 22px 30px 26px; }
+
+.ct-summary__title {
+    margin: 0;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--fh-ink);
+    font-size: clamp(1.25rem, 1.9vw, 1.55rem);
+}
+
+.ct-summary__list { margin: 14px 0; }
+
+.ct-summary__list > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 6px 0;
+    font-size: 1.15rem;
+}
+
+.ct-summary__list dd { margin: 0; color: var(--fh-muted); }
+
+.ct-summary__total {
+    display: flex;
+    justify-content: space-between;
+    margin: 0;
+    padding-top: 14px;
+    border-top: 1px solid var(--fh-ink);
+    font-size: 1.5rem;
+    font-weight: 700;
+}
+
+.ct-summary__total span:last-child { color: var(--fh-red); font-weight: 500; }
+
+/* ----- Continuar ----- */
+
+.ct-continue { display: grid; justify-items: end; gap: 8px; }
+.ct-continue__hint { margin: 0; color: var(--fh-red-dark); font-size: 0.9rem; font-weight: 600; }
+
+/* ----- Vacío y carga ----- */
+
+.ct-empty {
+    display: grid;
+    justify-items: center;
+    gap: 14px;
+    padding: 48px 20px;
+    color: var(--fh-muted);
+    text-align: center;
+}
+
+.ct-empty p { margin: 0; color: var(--fh-ink); font-size: 1.1rem; font-weight: 600; }
+.ct-loading { color: var(--fh-muted); font-weight: 600; }
+
+/* ----- Celular: cada producto en bloque, con la etiqueta de cada dato ----- */
+
+@media (max-width: 799px) {
+    .ct-table { padding: 4px 14px 12px; }
+    .ct-head { display: none; }
+    .ct-row {
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-areas: "producto quitar";
+        gap: 8px;
+    }
+    .ct-product { grid-area: producto; }
+    .ct-remove { grid-area: quitar; }
+    .ct-cell {
+        grid-column: 1 / -1;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 1rem;
+    }
+    .ct-cell::before { content: attr(data-etiqueta); color: var(--fh-muted); }
+    .ct-coupon__row { flex-wrap: wrap; }
+    .ct-summary { padding: 18px; }
+    .ct-continue { justify-items: stretch; }
+}

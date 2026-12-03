@@ -7,14 +7,14 @@ const MARGEN = 4; // tolerancia en px al comparar posiciones de scroll
 
 interface BannerCarouselProps {
     banners?: Banner[];
-    /** Banners de borde a borde, justo debajo de la franja de ofertas (inicio del comprador). */
+    /** De borde a borde (inicio del comprador). */
     pegados?: boolean;
 }
 
 function BannerCarousel({ banners = BANNERS_AGRICULTOR, pegados = false }: BannerCarouselProps) {
     const pistaRef = useRef<HTMLUListElement>(null);
 
-    /** Avanza o retrocede un banner. Al llegar al final vuelve al otro extremo. */
+    /** Avanza o retrocede un banner; en el extremo vuelve al otro lado. */
     function mover(direccion: 1 | -1) {
         const pista = pistaRef.current;
         if (!pista) return;

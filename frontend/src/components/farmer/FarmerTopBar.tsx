@@ -1,17 +1,16 @@
 import type { Ref } from "react";
 import { Bell, Headset, Menu, Search } from "lucide-react";
 
-// Las notificaciones todavía no existen; con `true` se muestra el punto rojo del mockup.
+// Con `true` se muestra el punto rojo de notificaciones del diseño.
 const HAY_NOTIFICACIONES = false;
 
 interface FarmerTopBarProps {
     menuAbierto: boolean;
     onMostrarMenu: () => void;
     mostrarMenuRef?: Ref<HTMLButtonElement>;
-    /** Texto de búsqueda: filtra el catálogo por nombre de producto. */
-    busqueda: string;
-    onBuscar: (valor: string) => void;
-    /** Saludo a la izquierda del buscador (inicio del comprador: «Hey Juliana!»). */
+    /** Sin `onBuscar` no hay buscador. */
+    busqueda?: string;
+    onBuscar?: (valor: string) => void;
     saludo?: string;
 }
 
@@ -34,26 +33,29 @@ function FarmerTopBar({ menuAbierto, onMostrarMenu, mostrarMenuRef, busqueda, on
 
             {saludo && <h1 className="fh-topbar__greeting">{saludo}</h1>}
 
-            {/* Busca por nombre de producto en el catálogo (parámetro `texto`). */}
-            <form
-                role="search"
-                className="fh-search"
-                onSubmit={(event) => event.preventDefault()}
-            >
-                <Search size={20} strokeWidth={2.5} aria-hidden="true" />
-                <input
-                    type="search"
-                    name="busqueda"
-                    value={busqueda}
-                    onChange={(e) => onBuscar(e.target.value)}
-                    placeholder="Verduras..."
-                    aria-label="Buscar productos"
-                    maxLength={100}
-                    autoComplete="off"
-                />
-            </form>
+            {onBuscar ? (
+                <form
+                    role="search"
+                    className="fh-search"
+                    onSubmit={(event) => event.preventDefault()}
+                >
+                    <Search size={20} strokeWidth={2.5} aria-hidden="true" />
+                    <input
+                        type="search"
+                        name="busqueda"
+                        value={busqueda}
+                        onChange={(e) => onBuscar(e.target.value)}
+                        placeholder="Verduras..."
+                        aria-label="Buscar productos"
+                        maxLength={100}
+                        autoComplete="off"
+                    />
+                </form>
+            ) : (
+                <span className="fh-topbar__spacer" />
+            )}
 
-            {/* Notificaciones y asesor: pendientes de desarrollo */}
+            {/* Notificaciones y asesor: pendientes de desarrollo. */}
             <button type="button" className="fh-icon-btn" aria-label="Notificaciones">
                 <Bell size={28} fill="currentColor" aria-hidden="true" />
                 {HAY_NOTIFICACIONES && <span className="fh-icon-btn__dot" aria-hidden="true" />}

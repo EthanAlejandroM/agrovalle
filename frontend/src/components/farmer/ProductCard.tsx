@@ -5,13 +5,7 @@ import { MapPin, Package, Sprout, UserRound } from "lucide-react";
 import type { ProductoCatalogo } from "../../types/catalogo";
 import { formatearCantidad, formatearPrecio, nombreConTipo, simboloUnidad } from "../../utils/formato";
 
-/**
- * Tarjeta de un producto del catálogo.
- * El agricultor solo consulta: el backend envía `puedeComprar: false` y por eso aquí
- * no hay botón de compra (ese botón es de la vista del comprador).
- * Toda la tarjeta lleva al detalle del producto; le pasa el producto para mostrarlo de una vez
- * mientras el detalle consulta el stock actualizado.
- */
+/** Tarjeta del catálogo del agricultor; lleva al detalle con el producto ya cargado. */
 function ProductCard({ producto }: { producto: ProductoCatalogo }) {
     const [imagenRota, setImagenRota] = useState(false);
     const unidad = simboloUnidad(producto.unidadMedida);

@@ -166,6 +166,26 @@ a.fh-nav__link { text-decoration: none; cursor: pointer; }
     mask: var(--icono) center / contain no-repeat;
 }
 
+/* Número de productos del carrito sobre el ícono de «Mi carrito», como en el diseño. */
+.fh-nav__icon-wrap { position: relative; display: block; flex: none; }
+
+.fh-nav__badge {
+    position: absolute;
+    top: -8px;
+    right: -6px;
+    display: grid;
+    place-items: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: var(--fh-red);
+    color: #fff;
+    font-size: 0.72rem;
+    font-weight: 700;
+    line-height: 1;
+}
+
 .fh-sidebar__foot { align-self: end; padding-top: 16px; }
 
 .fh-profile { display: flex; align-items: center; gap: 12px; margin-bottom: 26px; }
@@ -228,6 +248,8 @@ a.fh-nav__link { text-decoration: none; cursor: pointer; }
     gap: 14px;
     margin-bottom: 20px;
 }
+
+.fh-topbar__spacer { flex: 1; }
 
 .fh-search {
     flex: 1;
@@ -490,16 +512,12 @@ a.fh-nav__link { text-decoration: none; cursor: pointer; }
 
 .fh-date input:disabled { cursor: not-allowed; }
 
-/* ----- «Próximamente» (O-17) -----
-   Lo que el diseño muestra pero no se desarrolla en este sprint se ve deshabilitado, no hace nada
-   al hacer clic y al pasar el mouse (o al llegar con el teclado) dice «Próximamente».
-   data-proximamente="arriba": globo encima del elemento.
-   data-proximamente="dentro": aviso dentro del mismo elemento, a la derecha (menú lateral, que
-   tiene scroll y recortaría un globo). */
+/* ===== «Próximamente»: deshabilitado, con aviso al pasar el mouse =====
+   "arriba": globo encima. "dentro": a la derecha del elemento (el menú lateral recortaría un globo). */
 
 [data-proximamente] { position: relative; }
 .is-soon { cursor: not-allowed; }
-/* Se atenúa el color (texto e ícono), no la opacidad, para que el aviso se lea bien. */
+/* Se atenúa el color y no la opacidad, para que el aviso se lea bien. */
 .fh-nav__link.is-soon,
 .fh-foot-link.is-soon { color: rgb(255 254 249 / 0.55); }
 .fh-nav__link.is-soon:hover,
@@ -543,7 +561,6 @@ a.fh-nav__link { text-decoration: none; cursor: pointer; }
 
 /* ===== Inicio del comprador ===== */
 
-/* «Hey Juliana!» a la izquierda del buscador */
 .fh-topbar__greeting {
     flex: none;
     margin: 0;
@@ -554,10 +571,10 @@ a.fh-nav__link { text-decoration: none; cursor: pointer; }
     white-space: nowrap;
 }
 
-/* Franja de ofertas de borde a borde, con el texto subrayado que se desplaza (O-17). */
+/* Franja de ofertas */
 .fh-ticker {
     margin: 0 calc(-1 * var(--fh-main-pad));
-    padding: 17px 0;            /* más alta; la distancia con el buscador no cambia */
+        padding: 17px 0;
     overflow: hidden;
     background: #a7c957;
     color: var(--fh-white);
@@ -581,16 +598,13 @@ a.fh-nav__link { text-decoration: none; cursor: pointer; }
 
 .fh-ticker:hover .fh-ticker__track { animation-play-state: paused; }
 
-/* Banners del comprador: de borde a borde y justo debajo de la franja de ofertas. Entre banners
-   llevan la misma separación y esquinas redondeadas que los del agricultor, para que las dos
-   pantallas se vean coherentes. Las flechas quedan dentro de la imagen. */
+/* Banners del comprador: de borde a borde, con las flechas dentro de la imagen */
 .fh-banners--pegados { margin: 0 calc(-1 * var(--fh-main-pad)); }
 .fh-banners--pegados .fh-banners__item img { height: clamp(120px, calc(100cqw / 5), 240px); }
 .fh-banners--pegados .fh-arrow--prev { left: 14px; transform: translateY(-50%); }
 .fh-banners--pegados .fh-arrow--next { right: 14px; transform: translateY(-50%); }
 
-/* Orden vertical del inicio del comprador: más aire entre banners, categorías, filtros y
-   productos. */
+/* Espaciado del inicio del comprador */
 .fh-buyer .fh-subtitle { margin: 24px 0 0; }
 .fh-buyer .fh-cats { margin-top: 12px; }
 .fh-buyer .fh-toolbar { margin: 28px 0 20px; align-items: center; }
@@ -603,7 +617,7 @@ a.fh-nav__link { text-decoration: none; cursor: pointer; }
     .fh-ticker__track span[aria-hidden] { display: none; }
 }
 
-/* Tarjeta del comprador: el enlace del nombre cubre toda la tarjeta; el carrito va encima. */
+/* Tarjeta del comprador: el enlace del nombre cubre la tarjeta y el carrito va encima */
 .fh-buy { position: relative; transition: transform 0.15s ease, box-shadow 0.15s ease; }
 
 .fh-buy__link { color: inherit; text-decoration: none; }
@@ -622,8 +636,7 @@ a.fh-nav__link { text-decoration: none; cursor: pointer; }
     margin-top: 6px;
 }
 
-/* Calificación: 5 estrellas grises hasta que exista el backend (O-17). Encima del enlace para
-   que su aviso «Próximamente» aparezca al pasar el mouse. */
+/* Calificación: encima del enlace para que su aviso aparezca al pasar el mouse */
 .fh-card__rating {
     position: relative;
     z-index: 2;
@@ -650,7 +663,10 @@ a.fh-nav__link { text-decoration: none; cursor: pointer; }
     color: var(--fh-red);
 }
 
-.fh-buy__cart.is-soon { color: #d9a3a4; }
+.fh-buy__cart { cursor: pointer; border-radius: 8px; }
+.fh-buy__cart:hover:not(:disabled) { color: var(--fh-red-dark); background: rgb(188 71 73 / 0.08); }
+.fh-buy__cart:focus-visible { outline: 3px solid var(--fh-ink); outline-offset: 2px; }
+.fh-buy__cart:disabled { cursor: progress; opacity: 0.6; }
 
 .fh-buy__plus {
     position: absolute;
@@ -661,14 +677,13 @@ a.fh-nav__link { text-decoration: none; cursor: pointer; }
     width: 16px;
     height: 16px;
     border-radius: 50%;
-    background: currentColor;
+    background: var(--fh-red);
     color: #fff;
     font-size: 0.8rem;
     font-weight: 800;
     line-height: 1;
 }
 
-.fh-buy__cart.is-soon .fh-buy__plus { background: #d9a3a4; }
 
 @media (prefers-reduced-motion: reduce) {
     .fh-buy { transition: none; }

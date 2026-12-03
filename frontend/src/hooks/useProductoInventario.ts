@@ -6,7 +6,6 @@ import { inventarioService } from "../services/inventarioService";
 import type { ProductoInventarioDetalle } from "../types/inventario";
 
 interface Resultado {
-    /** Consulta a la que corresponde este resultado. */
     clave: string;
     producto: ProductoInventarioDetalle | null;
     error: ApiErrorInfo | null;
@@ -19,10 +18,7 @@ interface DetalleInventario {
     recargar: () => void;
 }
 
-/**
- * Consulta GET /api/v1/productos/mios/{idProducto} (T-13.24): el producto del agricultor con sus
- * lotes. `recargar` vuelve a pedirlo, por ejemplo después de guardar cambios.
- */
+/** Producto del agricultor con sus lotes (GET /productos/mios/{id}). */
 export function useProductoInventario(idProducto: number): DetalleInventario {
     const [intento, setIntento] = useState(0);
     const [resultado, setResultado] = useState<Resultado | null>(null);
@@ -47,7 +43,6 @@ export function useProductoInventario(idProducto: number): DetalleInventario {
 
     const recargar = useCallback(() => setIntento((n) => n + 1), []);
 
-    // Un id que no es un número positivo no se consulta: es lo mismo que un producto inexistente.
     if (!idValido) {
         return {
             producto: null,
@@ -58,7 +53,7 @@ export function useProductoInventario(idProducto: number): DetalleInventario {
     }
 
     const vigente = resultado?.clave === clave ? resultado : null;
-    // Mientras se recarga se sigue mostrando el producto anterior, para no vaciar la página.
+    // Al recargar se sigue mostrando el producto anterior.
     const anterior = resultado?.clave.startsWith(`${idProducto}-`) ? resultado.producto : null;
 
     return {

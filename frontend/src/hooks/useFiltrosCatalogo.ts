@@ -12,7 +12,6 @@ import { useValorDiferido } from "./useValorDiferido";
 const PRODUCTOS_POR_PAGINA = 12;
 const ORDEN_POR_DEFECTO: OrdenCatalogo = "nombre_asc";
 
-/** Mensaje para la persona según el error del catálogo. */
 export function mensajeDeErrorCatalogo(error: ApiErrorInfo, idCategoria?: number): string {
     if (error.codigo === "CATEGORIA_NO_ENCONTRADA") {
         const nombre = CATEGORIAS.find((c) => c.idCategoria === idCategoria)?.texto;
@@ -24,23 +23,16 @@ export function mensajeDeErrorCatalogo(error: ApiErrorInfo, idCategoria?: number
     return "No pudimos cargar los productos. Inténtalo de nuevo.";
 }
 
-/**
- * Estado del catálogo del inicio (GET /api/v1/catalogo), común al agricultor y al comprador:
- * búsqueda, categoría (HU-04), municipio (HU-15), orden y página. Cada filtro nuevo vuelve a la
- * primera página, y un 401 lleva al login.
- */
+/** Filtros, paginación y errores del catálogo, comunes al inicio del agricultor y del comprador. */
 export function useFiltrosCatalogo() {
     const navigate = useNavigate();
 
-    // La página de la interfaz empieza en 1.
     const [busqueda, setBusqueda] = useState("");
     const [municipio, setMunicipio] = useState("");
     const [idCategoria, setIdCategoria] = useState<number | undefined>();
     const [orden, setOrden] = useState<OrdenCatalogo>(ORDEN_POR_DEFECTO);
     const [pagina, setPagina] = useState(1);
 
-    // Lo que se escribe se consulta cuando la persona deja de teclear.
-    // El municipio se escoge de una lista, así que se consulta de una vez.
     const texto = useValorDiferido(busqueda.trim());
 
     const { datos, error, cargando, recargar } = useCatalogo({
@@ -52,7 +44,6 @@ export function useFiltrosCatalogo() {
         orden,
     });
 
-    // Si el token venció o ya no es válido, el backend responde 401: se vuelve al login.
     useEffect(() => {
         if (error?.status === 401) {
             clearToken();
@@ -60,8 +51,7 @@ export function useFiltrosCatalogo() {
         }
     }, [error, navigate]);
 
-    // Si la página actual dejó de existir (p. ej. se agotó el stock de varios productos),
-    // se pasa a la última. Se ajusta durante el render, como recomienda React.
+    // Si la página actual dejó de existir (se agotó el stock), se pasa a la última.
     const totalPaginas = datos?.totalPaginas ?? 0;
     if (!cargando && totalPaginas > 0 && pagina > totalPaginas) setPagina(totalPaginas);
 

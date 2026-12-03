@@ -6,18 +6,16 @@ import { useProductoCatalogo } from "../../hooks/useProductoCatalogo";
 import type { ApiErrorInfo } from "../../services/api";
 import type { ProductoCatalogo } from "../../types/catalogo";
 import { formatearCantidad, formatearPrecio, nombreUnidad, simboloUnidad } from "../../utils/formato";
-import { clearToken } from "../../utils/session";
+import AddToCartBox from "../../components/buyer/AddToCartBox";
+import Avisos from "../../components/common/Avisos";
+import { clearToken, getSession } from "../../utils/session";
 import "../../styles/product-detail.css";
 
-/** Lo que la tarjeta del inicio le pasa a esta página al hacer clic. */
 interface EstadoNavegacion {
     producto?: ProductoCatalogo;
 }
 
-/**
- * Solo el código del backend indica que el producto no existe o se agotó. Un 404 sin ese código
- * (por ejemplo, un backend desactualizado que no tiene la ruta del detalle) es un error de carga.
- */
+/** Solo el código del backend indica que el producto no existe o se agotó; otro 404 es un error de carga. */
 function esNoDisponible(error: ApiErrorInfo): boolean {
     return error.codigo === "PRODUCTO_NO_ENCONTRADO";
 }
@@ -31,11 +29,7 @@ function mensajeDeError(error: ApiErrorInfo): string {
     return "No pudimos cargar el producto. Inténtalo de nuevo.";
 }
 
-/**
- * Detalle de un producto del catálogo (GET /api/v1/catalogo/{idProducto}), según el diseño de Canva:
- * imagen, precio por unidad, stock, información general y agricultor.
- * Como en el inicio, el agricultor solo consulta: no hay botón de compra.
- */
+/** Detalle de un producto del catálogo; el comprador puede agregarlo al carrito. */
 function ProductDetailPage() {
     const navigate = useNavigate();
     const location = useLocation();
@@ -44,8 +38,8 @@ function ProductDetailPage() {
 
     const { producto, error, cargando, recargar } = useProductoCatalogo(Number(idProducto), inicial);
     const [imagenRota, setImagenRota] = useState(false);
+    const esComprador = getSession()?.rol === "COMPRADOR";
 
-    // Si el token venció o ya no es válido, el backend responde 401: se vuelve al login.
     useEffect(() => {
         if (error?.status === 401) {
             clearToken();
@@ -53,7 +47,6 @@ function ProductDetailPage() {
         }
     }, [error, navigate]);
 
-    // Si se llegó desde el inicio, "volver" regresa a esa página; si se abrió el enlace directo, va al inicio.
     const volver = () => {
         const indice = (window.history.state as { idx?: number } | null)?.idx ?? 0;
         if (indice > 0) navigate(-1);
@@ -87,6 +80,7 @@ function ProductDetailPage() {
                             <span className="pd-price__unit">c/{unidad}</span>
                         </p>
                         <p className="pd-stock">Stock: {formatearCantidad(producto.cantidadDisponible)}</p>
+                        {esComprador && <AddToCartBox producto={producto} />}
                     </div>
                     <img
                         src="/assets/logo-agrovalle.png"
@@ -127,7 +121,7 @@ function ProductDetailPage() {
                 </section>
 
                 <section className="pd-card pd-farmer" aria-label="Agricultor que publica el producto">
-                    {/* El backend no guarda foto de perfil: se usa la misma imagen por defecto del menú. */}
+                    {/* La base de datos no guarda foto de perfil. */}
                     <img
                         src="/assets/profile/agricultor-default.webp"
                         alt=""
@@ -178,6 +172,7 @@ function ProductDetailPage() {
                 </button>
                 {contenido}
             </main>
+            <Avisos />
         </div>
     );
 }

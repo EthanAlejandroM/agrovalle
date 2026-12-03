@@ -182,8 +182,7 @@
     font-size: 0.85rem;
 }
 
-/* Código y estado del lote: los asigna el backend. Se ven como campo, pero no lo son:
-   no reciben foco, no muestran el cursor de escritura y el texto no se puede seleccionar. */
+/* Código y estado del lote: parecen campos, pero no reciben foco ni selección */
 .pf-readonly {
     display: flex;
     align-items: center;
@@ -191,8 +190,8 @@
     padding: 0 14px;
     border: 1px solid #9ea69b;
     border-radius: 6px;
-    background: #ebebe7;       /* Gris claro del diseño: se nota que no se puede editar */
-    color: var(--pf-ink);      /* Misma letra que los demás campos */
+        background: #ebebe7;
+        color: var(--pf-ink);
     font-size: 1rem;
     cursor: default;
     user-select: none;
@@ -221,7 +220,7 @@
 
 .pf-image { display: grid; gap: 8px; justify-items: start; }
 
-/* Es un <label>: «.pf» le gana a «.form-group label» de auth.css, que lo pintaba de verde. */
+/* «.pf» gana a «.form-group label» de auth.css, que pintaba el botón de verde */
 .pf .pf-image__button {
     display: inline-flex;
     align-items: center;
@@ -237,7 +236,6 @@
 
 .pf .pf-image__button:hover { background: var(--pf-red-dark); }
 
-/* En la edición también es un <button> (junto a la imagen actual). */
 .pf .pf-image__actions .pf-image__button {
     min-height: 50px;
     padding: 0 24px;
@@ -339,16 +337,12 @@
 .pf-btn:disabled { cursor: progress; opacity: 0.75; }
 
 /* ----- Edición: imagen como en el diseño ----- */
-/* El selector de imagen «se abre» sobre la cuadrícula (display: contents): el botón «Editar
-   imagen del producto» y la ayuda quedan bajo el precio, a la izquierda, y la imagen grande a la
-   derecha, al lado del precio y del botón. */
-
+/* display: contents reparte el selector de imagen sobre la cuadrícula del formulario */
 .pf-grid--editar .pf-grid__image,
 .pf-grid--editar .pf-image,
 .pf-grid--editar .pf-image__preview { display: contents; }
 
-/* Filas: nombre/categoría, tipo/unidad, precio, botón, ayuda. La última es flexible: la altura de
-   la imagen que sobra va solo ahí, y el precio, el botón y la ayuda quedan juntos arriba. */
+/* La última fila es flexible: absorbe la altura sobrante de la imagen */
 .pf-grid--editar { grid-template-rows: auto auto auto auto 1fr; }
 
 .pf-grid--editar .pf-image__preview img {
@@ -372,7 +366,7 @@
     grid-column: 1;
     grid-row: 5;
     align-self: start;
-    margin-top: -8px;           /* pegado al botón */
+        margin-top: -8px;
 }
 
 .pf-image__info { display: grid; gap: 6px; }
@@ -407,7 +401,6 @@
 
 .pf-state-box p { margin: 0; }
 
-/* Dato fijo con ícono (ubicación del lote). */
 .pf-readonly--icono { gap: 10px; }
 .pf-readonly--icono > svg { flex: none; color: var(--pf-ink); }
 .pf-readonly > span { overflow-wrap: anywhere; }
@@ -472,7 +465,6 @@
 }
 
 .pf-state--disponible { background: #e3eee2; color: var(--pf-ink); }
-/* Agotado en rojo, para distinguirlo de un vistazo. */
 .pf-state--agotado { background: var(--pf-red); color: #fff; }
 
 .pf-lot__panel {
@@ -499,8 +491,6 @@
     .pf-actions .pf-btn { flex: 1 1 140px; }
     .pf-header { padding-right: 16px; }
 
-    /* En celular la fila del lote muestra código, fecha y estado en dos líneas. */
-    /* Edición: en una sola columna la imagen va después del precio, y luego el botón. */
     .pf-grid--editar { grid-template-rows: none; }
     .pf-grid--editar .pf-image__preview img,
     .pf-grid--editar .pf-image__actions,
