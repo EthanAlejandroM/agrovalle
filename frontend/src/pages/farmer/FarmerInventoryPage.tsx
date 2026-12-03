@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
+import { CheckCircle2, X } from "lucide-react";
 
 import CatalogFilters from "../../components/farmer/CatalogFilters";
 import CategoryCards from "../../components/farmer/CategoryCards";
@@ -17,8 +18,8 @@ import { clearToken } from "../../utils/session";
 // 12 llena filas completas con 4, 3 o 2 columnas.
 const PRODUCTOS_POR_PAGINA = 12;
 const ORDEN_POR_DEFECTO: OrdenCatalogo = "nombre_asc";
+const DURACION_AVISO_MS = 2500;
 
-/** Mensaje para la persona según el error del inventario. */
 function mensajeDeError(error: ApiErrorInfo, idCategoria?: number): string {
     if (error.codigo === "CATEGORIA_NO_ENCONTRADA") {
         const nombre = CATEGORIAS.find((c) => c.idCategoria === idCategoria)?.texto;
@@ -32,12 +33,28 @@ function mensajeDeError(error: ApiErrorInfo, idCategoria?: number): string {
     return "No pudimos cargar tus productos. Inténtalo de nuevo.";
 }
 
-/**
- * Inventario del agricultor (GET /api/v1/productos/mios): todos los productos que publicó,
- * con o sin stock, con los mismos filtros del inicio salvo el municipio.
- */
+/** Inventario del agricultor: todos sus productos, con o sin stock. */
 function FarmerInventoryPage() {
     const navigate = useNavigate();
+    const location = useLocation();
+
+    // Lo envía el formulario de publicación.
+    const [publicado, setPublicado] = useState(
+        () => (location.state as { publicado?: string } | null)?.publicado
+    );
+
+    // Se borra del historial para que no vuelva a aparecer al recargar.
+    useEffect(() => {
+        if ((location.state as { publicado?: string } | null)?.publicado) {
+            navigate(location.pathname, { replace: true, state: null });
+        }
+    }, [location, navigate]);
+
+    useEffect(() => {
+        if (!publicado) return;
+        const temporizador = window.setTimeout(() => setPublicado(undefined), DURACION_AVISO_MS);
+        return () => window.clearTimeout(temporizador);
+    }, [publicado]);
 
     const [busqueda, setBusqueda] = useState("");
     const [idCategoria, setIdCategoria] = useState<number | undefined>();
@@ -54,7 +71,6 @@ function FarmerInventoryPage() {
         orden,
     });
 
-    // Si el token venció o ya no es válido, el backend responde 401: se vuelve al login.
     useEffect(() => {
         if (error?.status === 401) {
             clearToken();
@@ -62,14 +78,12 @@ function FarmerInventoryPage() {
         }
     }, [error, navigate]);
 
-    // Si la página actual dejó de existir, se pasa a la última.
     const totalPaginas = datos?.totalPaginas ?? 0;
     if (!cargando && totalPaginas > 0 && pagina > totalPaginas) setPagina(totalPaginas);
 
     const hayFiltros = Boolean(busqueda.trim() || idCategoria);
     const filtrosModificados = hayFiltros || orden !== ORDEN_POR_DEFECTO;
 
-    // Cada filtro nuevo vuelve a la primera página.
     const cambiarBusqueda = (valor: string) => { setBusqueda(valor); setPagina(1); };
     const cambiarCategoria = (id: number | undefined) => { setIdCategoria(id); setPagina(1); };
     const cambiarOrden = (valor: OrdenCatalogo) => { setOrden(valor); setPagina(1); };
@@ -82,6 +96,19 @@ function FarmerInventoryPage() {
 
     return (
         <FarmerLayout seccion="inventario" busqueda={busqueda} onBuscar={cambiarBusqueda}>
+            {publicado && (
+                <div className="fh-notice" role="status">
+                    <CheckCircle2 size={22} aria-hidden="true" />
+                    <p>
+                        <strong>«{publicado}»</strong> se publicó correctamente. Ya aparece en tu inventario y
+                        en el catálogo.
+                    </p>
+                    <button type="button" onClick={() => setPublicado(undefined)} aria-label="Cerrar aviso">
+                        <X size={20} aria-hidden="true" />
+                    </button>
+                </div>
+            )}
+
             <h2 className="fh-subtitle">Categorias</h2>
             <CategoryCards seleccionada={idCategoria} onSeleccionar={cambiarCategoria} />
 

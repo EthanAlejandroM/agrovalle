@@ -17,6 +17,7 @@ public record CarritoRespuesta(
   public record ItemCarrito(
       Integer idProducto,
       String nombre,
+      String tipoProducto,
       String imagen,
       String unidad,
       BigDecimal precioUnitario,

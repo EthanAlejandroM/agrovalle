@@ -18,7 +18,7 @@ export function clearToken(): void {
 export interface Session {
     correo: string;
     rol: string;
-    /** Solo viene si el backend incluye el claim "nombre" en el token. */
+    id?: number;
     nombre?: string;
 }
 
@@ -34,6 +34,7 @@ export function getSession(): Session | null {
         );
         const payload = JSON.parse(json) as {
             sub: string;
+            id?: number;
             role: string;
             nombre?: string;
             exp?: number;
@@ -43,9 +44,16 @@ export function getSession(): Session | null {
             clearToken();
             return null;
         }
-        return { correo: payload.sub, rol: payload.role, nombre: payload.nombre };
+        return { correo: payload.sub, rol: payload.role, id: payload.id, nombre: payload.nombre };
     } catch {
         clearToken();
         return null;
     }
+}
+
+/** Nombre del token o, si no viene, la parte del correo antes de la @. */
+export function nombreVisible(session: Session | null): string {
+    if (session?.nombre) return session.nombre;
+    const local = session?.correo.split("@")[0] ?? "";
+    return local ? local.charAt(0).toUpperCase() + local.slice(1) : "";
 }

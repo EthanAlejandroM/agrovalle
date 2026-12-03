@@ -2,19 +2,31 @@ package com.agrovalle.service;
 
 import com.agrovalle.dto.request.InventarioConsultaSolicitud;
 import com.agrovalle.dto.response.PaginaRespuesta;
+import com.agrovalle.dto.response.ProductoInventarioDetalleRespuesta;
 import com.agrovalle.dto.response.ProductoInventarioRespuesta;
+import com.agrovalle.entity.EstadoTrazabilidad;
+import com.agrovalle.entity.LoteProduccion;
+import com.agrovalle.entity.Producto;
 import com.agrovalle.entity.Usuario;
+import com.agrovalle.enums.EstadoLote;
 import com.agrovalle.enums.OrdenCatalogo;
 import com.agrovalle.enums.TipoUsuario;
+import com.agrovalle.exception.AgricultorNoAutorizadoException;
 import com.agrovalle.exception.AgricultorNoEncontradoException;
 import com.agrovalle.exception.CategoriaNoEncontradaException;
+import com.agrovalle.exception.ProductoNoEncontradoException;
 import com.agrovalle.exception.RolAgricultorInvalidoException;
 import com.agrovalle.repository.CategoriaProductoRepository;
 import com.agrovalle.repository.CriteriosCatalogo;
+import com.agrovalle.repository.EstadoTrazabilidadRepository;
+import com.agrovalle.repository.LoteProduccionRepository;
 import com.agrovalle.repository.ProductoInventarioFila;
 import com.agrovalle.repository.ProductoRepository;
 import com.agrovalle.repository.UsuarioRepository;
+import java.math.BigDecimal;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
@@ -34,15 +46,21 @@ public class InventarioService {
   private final UsuarioRepository usuarioRepository;
   private final ProductoRepository productoRepository;
   private final CategoriaProductoRepository categoriaProductoRepository;
+  private final LoteProduccionRepository loteProduccionRepository;
+  private final EstadoTrazabilidadRepository estadoTrazabilidadRepository;
 
   public InventarioService(
       UsuarioRepository usuarioRepository,
       ProductoRepository productoRepository,
-      CategoriaProductoRepository categoriaProductoRepository) {
+      CategoriaProductoRepository categoriaProductoRepository,
+      LoteProduccionRepository loteProduccionRepository,
+      EstadoTrazabilidadRepository estadoTrazabilidadRepository) {
 
     this.usuarioRepository = usuarioRepository;
     this.productoRepository = productoRepository;
     this.categoriaProductoRepository = categoriaProductoRepository;
+    this.loteProduccionRepository = loteProduccionRepository;
+    this.estadoTrazabilidadRepository = estadoTrazabilidadRepository;
   }
 
   /**
@@ -53,15 +71,7 @@ public class InventarioService {
   public PaginaRespuesta<ProductoInventarioRespuesta> listar(
       String correoAutenticado, InventarioConsultaSolicitud consulta) {
 
-    Usuario agricultor = usuarioRepository.findByCorreo(correoAutenticado)
-        .orElseThrow(() -> new AgricultorNoEncontradoException(
-            "No se encontró el usuario autenticado."));
-
-    // El rol se lee de la base de datos, no del token.
-    if (agricultor.getRol() != TipoUsuario.AGRICULTOR) {
-      throw new RolAgricultorInvalidoException(
-          "Solo un agricultor puede consultar su inventario.");
-    }
+    Usuario agricultor = agricultorAutenticado(correoAutenticado);
 
     // Igual que en el catálogo: filtrar por una categoría que no existe es un error.
     Integer idCategoria = consulta.idCategoria();
@@ -84,6 +94,84 @@ public class InventarioService {
         .toList();
 
     return PaginaRespuesta.de(pagina, contenido);
+  }
+
+  /** Producto del agricultor con sus lotes: primero 404 si no existe y luego 403 si es de otro. */
+  @Transactional(readOnly = true)
+  public ProductoInventarioDetalleRespuesta detalle(Integer idProducto, String correoAutenticado) {
+    Usuario agricultor = agricultorAutenticado(correoAutenticado);
+
+    Producto producto = productoRepository.findById(idProducto)
+        .orElseThrow(() -> new ProductoNoEncontradoException(
+            "El producto seleccionado no existe."));
+
+    if (!agricultor.getId().equals(producto.getAgricultor().getId())) {
+      throw new AgricultorNoAutorizadoException(
+          "No puede consultar productos de otro agricultor.");
+    }
+
+    List<LoteProduccion> lotes = loteProduccionRepository.lotesDelProducto(idProducto);
+    Map<Integer, EstadoLote> estados = estadosActuales(lotes);
+
+    List<ProductoInventarioDetalleRespuesta.Lote> respuestaLotes = lotes.stream()
+        .map(lote -> new ProductoInventarioDetalleRespuesta.Lote(
+            lote.getIdLote(),
+            lote.getCodigoLote(),
+            lote.getFechaCosecha(),
+            lote.getCantidadProducida(),
+            lote.getCantidadDisponible(),
+            lote.getUbicacionLote(),
+            estados.get(lote.getIdLote()).name()))
+        .toList();
+
+    BigDecimal disponible = lotes.stream()
+        .map(LoteProduccion::getCantidadDisponible)
+        .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+    return new ProductoInventarioDetalleRespuesta(
+        producto.getIdProducto(),
+        producto.getNombre(),
+        producto.getTipoProducto(),
+        producto.getCategoria().getIdCategoria(),
+        producto.getCategoria().getNombre(),
+        producto.getPrecio(),
+        producto.getUnidadMedida().name(),
+        disponible,
+        producto.getImagen(),
+        respuestaLotes);
+  }
+
+  private Usuario agricultorAutenticado(String correoAutenticado) {
+    Usuario agricultor = usuarioRepository.findByCorreo(correoAutenticado)
+        .orElseThrow(() -> new AgricultorNoEncontradoException(
+            "No se encontró el usuario autenticado."));
+
+    if (agricultor.getRol() != TipoUsuario.AGRICULTOR) {
+      throw new RolAgricultorInvalidoException(
+          "Solo un agricultor puede consultar su inventario.");
+    }
+    return agricultor;
+  }
+
+  /** Estado de cada lote; sin trazabilidad (datos antiguos), sale de su stock. */
+  private Map<Integer, EstadoLote> estadosActuales(List<LoteProduccion> lotes) {
+    Map<Integer, EstadoLote> estados = new HashMap<>();
+    if (lotes.isEmpty()) {
+      return estados;
+    }
+
+    List<Integer> ids = lotes.stream().map(LoteProduccion::getIdLote).toList();
+    for (EstadoTrazabilidad registro : estadoTrazabilidadRepository.historialDeLotes(ids)) {
+      estados.putIfAbsent(registro.getLote().getIdLote(), registro.getEstadoLote());
+    }
+
+    for (LoteProduccion lote : lotes) {
+      estados.computeIfAbsent(lote.getIdLote(),
+          id -> lote.getCantidadDisponible().compareTo(BigDecimal.ZERO) > 0
+              ? EstadoLote.DISPONIBLE
+              : EstadoLote.AGOTADO);
+    }
+    return estados;
   }
 
   private static ProductoInventarioRespuesta aRespuesta(ProductoInventarioFila fila) {

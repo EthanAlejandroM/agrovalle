@@ -563,32 +563,6 @@
     text-decoration: underline;
 }
 
-/* Pantalla provisional posterior al login */
-.home-placeholder {
-    min-height: 100vh;
-    display: grid;
-    place-content: center;
-    justify-items: center;
-    gap: 12px;
-    padding: 24px;
-    text-align: center;
-    color: var(--color-green);
-}
-
-.home-placeholder h1 {
-    margin: 0;
-    font-size: 26px;
-}
-
-.home-placeholder p {
-    margin: 0 0 8px;
-}
-
-.home-placeholder__button {
-    width: auto;
-    padding: 0 28px;
-}
-
 /* =========================================
     REGISTRO - RESPONSIVE
 ========================================= */

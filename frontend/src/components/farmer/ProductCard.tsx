@@ -3,18 +3,13 @@ import { Link } from "react-router-dom";
 import { MapPin, Package, Sprout, UserRound } from "lucide-react";
 
 import type { ProductoCatalogo } from "../../types/catalogo";
-import { formatearCantidad, formatearPrecio, simboloUnidad } from "../../utils/formato";
+import { formatearCantidad, formatearPrecio, nombreConTipo, simboloUnidad } from "../../utils/formato";
 
-/**
- * Tarjeta de un producto del catálogo.
- * El agricultor solo consulta: el backend envía `puedeComprar: false` y por eso aquí
- * no hay botón de compra (ese botón es de la vista del comprador).
- * Toda la tarjeta lleva al detalle del producto; le pasa el producto para mostrarlo de una vez
- * mientras el detalle consulta el stock actualizado.
- */
+/** Tarjeta del catálogo del agricultor; lleva al detalle con el producto ya cargado. */
 function ProductCard({ producto }: { producto: ProductoCatalogo }) {
     const [imagenRota, setImagenRota] = useState(false);
     const unidad = simboloUnidad(producto.unidadMedida);
+    const nombre = nombreConTipo(producto.nombre, producto.tipoProducto);
 
     return (
         <Link
@@ -26,13 +21,13 @@ function ProductCard({ producto }: { producto: ProductoCatalogo }) {
                 {producto.imagen && !imagenRota ? (
                     <img
                         src={producto.imagen}
-                        alt={producto.nombre}
+                        alt={nombre}
                         className="fh-card__img"
                         loading="lazy"
                         onError={() => setImagenRota(true)}
                     />
                 ) : (
-                    <div className="fh-card__img fh-card__img--vacia" role="img" aria-label={producto.nombre}>
+                    <div className="fh-card__img fh-card__img--vacia" role="img" aria-label={nombre}>
                         <Sprout size={44} aria-hidden="true" />
                     </div>
                 )}
@@ -41,7 +36,7 @@ function ProductCard({ producto }: { producto: ProductoCatalogo }) {
                     <div className="fh-card__top">
                         <span className="fh-card__price">{formatearPrecio(producto.precio)}</span>
                         <span className="fh-card__unit">c/{unidad}</span>
-                        <h3 className="fh-card__name" title={producto.nombre}>{producto.nombre}</h3>
+                        <h3 className="fh-card__name" title={nombre}>{nombre}</h3>
                     </div>
     
                     <p className="fh-card__meta" title={producto.nombreAgricultor}>

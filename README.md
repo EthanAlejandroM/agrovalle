@@ -145,6 +145,18 @@ export JWT_SECRET="$(openssl rand -base64 32)"
 
 `JWT_SECRET` debe ser un texto en Base64 de al menos 32 bytes. Genere uno propio y no reutilice el de staging.
 
+### Imágenes de productos (Supabase Storage)
+
+Las imágenes de los productos se suben con `POST /api/v1/productos/imagenes` (`multipart/form-data`, campo `imagen`, JPG, PNG o WEBP de máximo 5 MB) a un bucket **público** de Supabase Storage. La base de datos solo guarda la URL pública en `producto.imagen`.
+
+| Variable | Descripción |
+|---|---|
+| `SUPABASE_URL` | URL del proyecto de Supabase, por ejemplo `https://xxxx.supabase.co` |
+| `SUPABASE_SERVICE_KEY` | Clave secreta (`sb_secret_...`) o `service_role` del proyecto. **Nunca** en GitHub ni en el repositorio |
+| `SUPABASE_BUCKET` | Nombre del bucket público (por defecto `productos`) |
+
+Cada entorno usa su propio proyecto y bucket: staging y producción no comparten imágenes. Las variables se configuran en el servicio del backend en Render. Si faltan, el backend **arranca igual** y solo la subida de imágenes responde `503 ALMACENAMIENTO_NO_DISPONIBLE`. Para probar en local se pueden usar las del proyecto de staging.
+
 ---
 
 ## Despliegue continuo (CD)
