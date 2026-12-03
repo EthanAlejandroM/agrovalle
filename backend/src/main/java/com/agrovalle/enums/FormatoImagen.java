@@ -4,13 +4,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.Optional;
 
-/**
- * Formatos de imagen aceptados para los productos (T-02.15).
- *
- * <p>El formato se detecta por los primeros bytes del archivo («firma»), no por
- * el nombre ni por el {@code Content-Type} que envía el navegador, que el
- * cliente puede cambiar a su gusto.
- */
+/** Formatos aceptados. Se detectan por la firma del archivo, no por el nombre ni el Content-Type. */
 public enum FormatoImagen {
 
   JPG("jpg", "image/jpeg"),
@@ -39,11 +33,6 @@ public enum FormatoImagen {
     return tipoContenido;
   }
 
-  /**
-   * Detecta el formato por la firma del archivo.
-   *
-   * @return el formato, o vacío si no es JPG, PNG ni WEBP
-   */
   public static Optional<FormatoImagen> detectar(byte[] contenido) {
     if (contenido == null) {
       return Optional.empty();

@@ -18,13 +18,8 @@ import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestClientResponseException;
 
 /**
- * Sube archivos a un bucket público de Supabase Storage usando su API REST
- * (T-02.15), sin dependencias nuevas.
- *
- * <p>Las credenciales vienen de las variables de entorno {@code SUPABASE_URL},
- * {@code SUPABASE_SERVICE_KEY} y {@code SUPABASE_BUCKET} (solo en Render, nunca
- * en el repositorio). Si faltan, la aplicación arranca igual y solo la subida
- * responde {@code 503}: así este cambio no puede tumbar producción.
+ * Sube archivos a un bucket público de Supabase Storage por su API REST. Sin las variables
+ * SUPABASE_* la aplicación arranca igual y solo la subida responde 503.
  */
 @Component
 public class SupabaseStorageClient {
@@ -34,7 +29,7 @@ public class SupabaseStorageClient {
   private static final Duration TIEMPO_CONEXION = Duration.ofSeconds(5);
   private static final Duration TIEMPO_RESPUESTA = Duration.ofSeconds(30);
 
-  /** Las imágenes tienen nombre único (UUID): el navegador puede guardarlas un año. */
+  /** Nombres únicos (UUID): el navegador puede guardar la imagen un año. */
   private static final String CACHE_IMAGENES = "max-age=31536000";
 
   private static final String MENSAJE_NO_DISPONIBLE =
@@ -54,7 +49,6 @@ public class SupabaseStorageClient {
         url, claveServicio, bucket);
   }
 
-  /** Permite a las pruebas usar un {@link RestClient} simulado. */
   SupabaseStorageClient(RestClient restClient, String url, String claveServicio, String bucket) {
     this.restClient = restClient;
     this.url = normalizarUrl(limpiar(url));
@@ -63,20 +57,11 @@ public class SupabaseStorageClient {
     informarConfiguracion();
   }
 
-  /** Indica si están las tres variables necesarias para subir archivos. */
   public boolean estaConfigurado() {
     return !url.isEmpty() && !claveServicio.isEmpty() && !bucket.isEmpty();
   }
 
-  /**
-   * Sube un archivo al bucket y devuelve su URL pública.
-   *
-   * @param rutaObjeto    ruta dentro del bucket (la genera el backend)
-   * @param contenido     bytes del archivo
-   * @param tipoContenido tipo MIME del archivo
-   * @throws AlmacenamientoNoDisponibleException si falta configuración o
-   *                                             Storage no acepta el archivo
-   */
+  /** Sube el archivo y devuelve su URL pública. */
   public String subir(String rutaObjeto, byte[] contenido, String tipoContenido) {
     if (!estaConfigurado()) {
       throw new AlmacenamientoNoDisponibleException(MENSAJE_NO_DISPONIBLE);
@@ -93,7 +78,7 @@ public class SupabaseStorageClient {
           .retrieve()
           .toBodilessEntity();
     } catch (RestClientResponseException ex) {
-      // Se registra el código y el cuerpo de Storage, nunca la clave.
+      // Nunca se registra la clave.
       LOG.error("Supabase Storage rechazó la imagen {}: {} {}",
           rutaObjeto, ex.getStatusCode().value(), ex.getResponseBodyAsString());
       throw new AlmacenamientoNoDisponibleException(MENSAJE_NO_DISPONIBLE, ex);
@@ -105,12 +90,7 @@ public class SupabaseStorageClient {
     return url + "/storage/v1/object/public/" + bucket + "/" + rutaObjeto;
   }
 
-  /**
-   * La clave va siempre en {@code apikey}. Las claves heredadas
-   * ({@code service_role}) son un JWT y además van en {@code Authorization};
-   * las claves secretas nuevas ({@code sb_secret_...}) no son un JWT y Supabase
-   * las rechaza en ese encabezado.
-   */
+  /** Las claves secretas nuevas (sb_secret_) no son JWT y Supabase las rechaza en Authorization. */
   private void agregarCredenciales(HttpHeaders encabezados) {
     encabezados.set("apikey", claveServicio);
     if (claveServicio.startsWith("eyJ")) {
@@ -125,11 +105,7 @@ public class SupabaseStorageClient {
     return fabrica;
   }
 
-  /**
-   * Deja en el log, al arrancar, si la subida de imágenes va a funcionar. Así
-   * en Render se ve de inmediato qué variable falta, sin esperar a que alguien
-   * suba una imagen. Nunca se escribe la clave.
-   */
+  /** Indica en el log, al arrancar, si Storage quedó configurado o qué variable falta. */
   private void informarConfiguracion() {
     if (estaConfigurado()) {
       LOG.info("Supabase Storage configurado: {} (bucket '{}').", url, bucket);
@@ -149,12 +125,7 @@ public class SupabaseStorageClient {
         + "responderá 503 ALMACENAMIENTO_NO_DISPONIBLE.", String.join(", ", faltantes));
   }
 
-  /**
-   * Deja solo {@code https://<ref>.supabase.co}. Si se pegó la URL de la API de
-   * datos ({@code .../rest/v1/}) u otra ruta, se descarta, porque Storage
-   * responde en la raíz del proyecto. Una URL sin {@code http(s)://} se toma
-   * como no configurada.
-   */
+  /** Deja solo la raíz del proyecto (por ejemplo, sin /rest/v1/); sin http(s) se ignora. */
   private static String normalizarUrl(String valor) {
     if (valor.isEmpty()) {
       return valor;
