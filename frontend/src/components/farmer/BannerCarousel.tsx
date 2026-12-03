@@ -1,17 +1,17 @@
 import { useRef } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
-// Los banners todavía no redirigen a ninguna parte, por eso son solo imágenes.
-const BANNERS = [
-    { src: "/assets/inicio/banners/agricultor-1.webp", alt: "Consulta el alza de precios de productos agrícolas a nivel nacional" },
-    { src: "/assets/inicio/banners/agricultor-2.webp", alt: "Planta tu futuro" },
-    { src: "/assets/inicio/banners/agricultor-3.webp", alt: "Frescura y calidad en tus manos" },
-    { src: "/assets/inicio/banners/agricultor-4.webp", alt: "Buenos agricultores, buenas cosechas" },
-];
+import { BANNERS_AGRICULTOR, type Banner } from "../../constants/banners";
 
 const MARGEN = 4; // tolerancia en px al comparar posiciones de scroll
 
-function BannerCarousel() {
+interface BannerCarouselProps {
+    banners?: Banner[];
+    /** Banners de borde a borde, justo debajo de la franja de ofertas (inicio del comprador). */
+    pegados?: boolean;
+}
+
+function BannerCarousel({ banners = BANNERS_AGRICULTOR, pegados = false }: BannerCarouselProps) {
     const pistaRef = useRef<HTMLUListElement>(null);
 
     /** Avanza o retrocede un banner. Al llegar al final vuelve al otro extremo. */
@@ -42,12 +42,12 @@ function BannerCarousel() {
 
     return (
         <section
-            className="fh-banners"
+            className={`fh-banners${pegados ? " fh-banners--pegados" : ""}`}
             aria-roledescription="carrusel"
             aria-label="Anuncios destacados"
         >
             <ul className="fh-banners__track" ref={pistaRef}>
-                {BANNERS.map((banner) => (
+                {banners.map((banner) => (
                     <li key={banner.src} className="fh-banners__item">
                         <img src={banner.src} alt={banner.alt} draggable={false} />
                     </li>

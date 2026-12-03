@@ -1,38 +1,35 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 
-import { clearToken, getSession, type Session } from "../../utils/session";
-import FarmerSidebar, { type SeccionAgricultor } from "./FarmerSidebar";
+import { clearToken, getSession, nombreVisible } from "../../utils/session";
+import FarmerSidebar, { type Rol, type Seccion } from "./FarmerSidebar";
 import FarmerTopBar from "./FarmerTopBar";
 import PublishFab from "./PublishFab";
 import "../../styles/farmer-home.css";
 
 const ANCHO_ESCRITORIO = "(min-width: 900px)";
 
-/** Nombre del token si existe; si no, la parte local del correo con la primera en mayúscula. */
-function nombreVisible(session: Session | null): string {
-    if (session?.nombre) return session.nombre;
-    const local = session?.correo.split("@")[0] ?? "Agricultor";
-    return local.charAt(0).toUpperCase() + local.slice(1);
-}
-
 interface FarmerLayoutProps {
     /** Sección del menú que queda resaltada. */
-    seccion: SeccionAgricultor;
+    seccion: Seccion;
     /** Texto de la barra de búsqueda superior. */
     busqueda: string;
     onBuscar: (valor: string) => void;
+    /** Saludo en la barra superior (inicio del comprador). */
+    saludo?: string;
     children: ReactNode;
 }
 
 /**
- * Estructura común de las páginas del agricultor (inicio, inventario...): menú lateral,
- * barra superior con búsqueda y botón flotante "Publicar nuevo producto".
+ * Estructura común de las páginas del agricultor y del comprador (inicio, inventario...): menú
+ * lateral según el rol de la sesión, barra superior con búsqueda y, solo para el agricultor, el
+ * botón flotante "Publicar nuevo producto".
  * En escritorio el menú empieza abierto; en celular es un panel que se cierra con Escape.
  */
-function FarmerLayout({ seccion, busqueda, onBuscar, children }: FarmerLayoutProps) {
+function FarmerLayout({ seccion, busqueda, onBuscar, saludo, children }: FarmerLayoutProps) {
     const navigate = useNavigate();
     const session = getSession();
+    const rol: Rol = session?.rol === "COMPRADOR" ? "COMPRADOR" : "AGRICULTOR";
 
     const [menuAbierto, setMenuAbierto] = useState(() => window.matchMedia(ANCHO_ESCRITORIO).matches);
 
@@ -84,7 +81,7 @@ function FarmerLayout({ seccion, busqueda, onBuscar, children }: FarmerLayoutPro
                 abierto={menuAbierto}
                 seccion={seccion}
                 nombre={nombreVisible(session)}
-                rol="Agricultor"
+                rol={rol}
                 onOcultar={() => cambiarMenu(false)}
                 onCerrarSesion={cerrarSesion}
                 ocultarRef={ocultarRef}
@@ -100,11 +97,12 @@ function FarmerLayout({ seccion, busqueda, onBuscar, children }: FarmerLayoutPro
                     mostrarMenuRef={mostrarRef}
                     busqueda={busqueda}
                     onBuscar={onBuscar}
+                    saludo={saludo}
                 />
                 {children}
             </main>
 
-            <PublishFab />
+            {rol === "AGRICULTOR" && <PublishFab />}
         </div>
     );
 }

@@ -210,9 +210,10 @@ a.fh-nav__link { text-decoration: none; cursor: pointer; }
 /* ===== Contenido ===== */
 
 .fh-main {
-    margin-left: 0;
     /* En pantallas muy anchas el contenido se queda en 1480px y se centra */
-    padding: 18px max(var(--fh-pad), calc((100vw - var(--fh-used) - 1480px) / 2)) 110px;
+    --fh-main-pad: max(var(--fh-pad), calc((100vw - var(--fh-used) - 1480px) / 2));
+    margin-left: 0;
+    padding: 18px var(--fh-main-pad) 110px;
     transition: margin-left 0.3s ease;
 }
 
@@ -488,6 +489,190 @@ a.fh-nav__link { text-decoration: none; cursor: pointer; }
 }
 
 .fh-date input:disabled { cursor: not-allowed; }
+
+/* ----- «Próximamente» (O-17) -----
+   Lo que el diseño muestra pero no se desarrolla en este sprint se ve deshabilitado, no hace nada
+   al hacer clic y al pasar el mouse (o al llegar con el teclado) dice «Próximamente».
+   data-proximamente="arriba": globo encima del elemento.
+   data-proximamente="dentro": aviso dentro del mismo elemento, a la derecha (menú lateral, que
+   tiene scroll y recortaría un globo). */
+
+[data-proximamente] { position: relative; }
+.is-soon { cursor: not-allowed; }
+/* Se atenúa el color (texto e ícono), no la opacidad, para que el aviso se lea bien. */
+.fh-nav__link.is-soon,
+.fh-foot-link.is-soon { color: rgb(255 254 249 / 0.55); }
+.fh-nav__link.is-soon:hover,
+.fh-foot-link.is-soon:hover { background: transparent; }
+
+[data-proximamente]::after {
+    content: "Próximamente";
+    position: absolute;
+    z-index: 40;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: #30352d;
+    color: #fff;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.15s ease;
+}
+
+[data-proximamente="arriba"]::after {
+    bottom: calc(100% + 6px);
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+[data-proximamente="dentro"]::after {
+    top: 50%;
+    right: 8px;
+    transform: translateY(-50%);
+}
+
+[data-proximamente]:hover::after,
+[data-proximamente]:focus-visible::after { opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+    [data-proximamente]::after { transition: none; }
+}
+
+/* ===== Inicio del comprador ===== */
+
+/* «Hey Juliana!» a la izquierda del buscador */
+.fh-topbar__greeting {
+    flex: none;
+    margin: 0;
+    color: var(--fh-ink);
+    font-size: clamp(1.1rem, 1.5vw, 1.35rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+}
+
+/* Franja de ofertas de borde a borde, con el texto subrayado que se desplaza (O-17). */
+.fh-ticker {
+    margin: 0 calc(-1 * var(--fh-main-pad));
+    padding: 17px 0;            /* más alta; la distancia con el buscador no cambia */
+    overflow: hidden;
+    background: #a7c957;
+    color: var(--fh-white);
+    cursor: default;
+}
+
+.fh-ticker__track {
+    display: flex;
+    width: max-content;
+    margin: 0;
+    animation: fh-ticker 32s linear infinite;
+}
+
+.fh-ticker__track span {
+    padding: 0 3rem 0 var(--fh-main-pad);
+    font-size: clamp(1rem, 1.4vw, 1.15rem);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    white-space: nowrap;
+}
+
+.fh-ticker:hover .fh-ticker__track { animation-play-state: paused; }
+
+/* Banners del comprador: de borde a borde y justo debajo de la franja de ofertas. Entre banners
+   llevan la misma separación y esquinas redondeadas que los del agricultor, para que las dos
+   pantallas se vean coherentes. Las flechas quedan dentro de la imagen. */
+.fh-banners--pegados { margin: 0 calc(-1 * var(--fh-main-pad)); }
+.fh-banners--pegados .fh-banners__item img { height: clamp(120px, calc(100cqw / 5), 240px); }
+.fh-banners--pegados .fh-arrow--prev { left: 14px; transform: translateY(-50%); }
+.fh-banners--pegados .fh-arrow--next { right: 14px; transform: translateY(-50%); }
+
+/* Orden vertical del inicio del comprador: más aire entre banners, categorías, filtros y
+   productos. */
+.fh-buyer .fh-subtitle { margin: 24px 0 0; }
+.fh-buyer .fh-cats { margin-top: 12px; }
+.fh-buyer .fh-toolbar { margin: 28px 0 20px; align-items: center; }
+
+@keyframes fh-ticker { to { transform: translateX(-50%); } }
+
+@media (prefers-reduced-motion: reduce) {
+    .fh-ticker__track { animation: none; }
+    .fh-ticker__track span { white-space: normal; }
+    .fh-ticker__track span[aria-hidden] { display: none; }
+}
+
+/* Tarjeta del comprador: el enlace del nombre cubre toda la tarjeta; el carrito va encima. */
+.fh-buy { position: relative; transition: transform 0.15s ease, box-shadow 0.15s ease; }
+
+.fh-buy__link { color: inherit; text-decoration: none; }
+.fh-buy__link::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: inherit; }
+
+.fh-buy:hover,
+.fh-buy:focus-within { transform: translateY(-2px); box-shadow: 0 6px 16px rgb(0 0 0 / 0.12); }
+.fh-buy:has(.fh-buy__link:focus-visible) { outline: 3px solid var(--fh-ink); outline-offset: 3px; }
+.fh-buy__link:focus-visible { outline: none; }
+
+.fh-buy__bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 6px;
+}
+
+/* Calificación: 5 estrellas grises hasta que exista el backend (O-17). Encima del enlace para
+   que su aviso «Próximamente» aparezca al pasar el mouse. */
+.fh-card__rating {
+    position: relative;
+    z-index: 2;
+    display: inline-flex;
+    gap: 2px;
+    margin: 0;
+    color: #c9c6bb;
+    cursor: default;
+}
+
+.fh-card__rating svg { fill: currentColor; }
+
+.fh-buy__cart {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 44px;
+    height: 40px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--fh-red);
+}
+
+.fh-buy__cart.is-soon { color: #d9a3a4; }
+
+.fh-buy__plus {
+    position: absolute;
+    top: 0;
+    right: 2px;
+    display: grid;
+    place-items: center;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: currentColor;
+    color: #fff;
+    font-size: 0.8rem;
+    font-weight: 800;
+    line-height: 1;
+}
+
+.fh-buy__cart.is-soon .fh-buy__plus { background: #d9a3a4; }
+
+@media (prefers-reduced-motion: reduce) {
+    .fh-buy { transition: none; }
+}
 
 .fh-soon {
     padding: 3px 10px;

@@ -11,9 +11,11 @@ interface FarmerTopBarProps {
     /** Texto de búsqueda: filtra el catálogo por nombre de producto. */
     busqueda: string;
     onBuscar: (valor: string) => void;
+    /** Saludo a la izquierda del buscador (inicio del comprador: «Hey Juliana!»). */
+    saludo?: string;
 }
 
-function FarmerTopBar({ menuAbierto, onMostrarMenu, mostrarMenuRef, busqueda, onBuscar }: FarmerTopBarProps) {
+function FarmerTopBar({ menuAbierto, onMostrarMenu, mostrarMenuRef, busqueda, onBuscar, saludo }: FarmerTopBarProps) {
     return (
         <header className="fh-topbar">
             {!menuAbierto && (
@@ -29,6 +31,8 @@ function FarmerTopBar({ menuAbierto, onMostrarMenu, mostrarMenuRef, busqueda, on
                     <Menu size={30} strokeWidth={2.5} aria-hidden="true" />
                 </button>
             )}
+
+            {saludo && <h1 className="fh-topbar__greeting">{saludo}</h1>}
 
             {/* Busca por nombre de producto en el catálogo (parámetro `texto`). */}
             <form
