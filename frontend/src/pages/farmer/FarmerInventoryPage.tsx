@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
+import { CheckCircle2, X } from "lucide-react";
 
 import CatalogFilters from "../../components/farmer/CatalogFilters";
 import CategoryCards from "../../components/farmer/CategoryCards";
@@ -17,6 +18,8 @@ import { clearToken } from "../../utils/session";
 // 12 llena filas completas con 4, 3 o 2 columnas.
 const PRODUCTOS_POR_PAGINA = 12;
 const ORDEN_POR_DEFECTO: OrdenCatalogo = "nombre_asc";
+/** Tiempo que se ve el aviso «producto publicado». */
+const DURACION_AVISO_MS = 2500;
 
 /** Mensaje para la persona según el error del inventario. */
 function mensajeDeError(error: ApiErrorInfo, idCategoria?: number): string {
@@ -38,6 +41,26 @@ function mensajeDeError(error: ApiErrorInfo, idCategoria?: number): string {
  */
 function FarmerInventoryPage() {
     const navigate = useNavigate();
+    const location = useLocation();
+
+    // Nombre del producto recién publicado (lo envía el formulario de publicación, T-02.13).
+    const [publicado, setPublicado] = useState(
+        () => (location.state as { publicado?: string } | null)?.publicado
+    );
+
+    // El aviso se muestra una vez: se borra del historial para que no vuelva al recargar.
+    useEffect(() => {
+        if ((location.state as { publicado?: string } | null)?.publicado) {
+            navigate(location.pathname, { replace: true, state: null });
+        }
+    }, [location, navigate]);
+
+    // Y se cierra solo a los 2,5 segundos (también se puede cerrar antes con la X).
+    useEffect(() => {
+        if (!publicado) return;
+        const temporizador = window.setTimeout(() => setPublicado(undefined), DURACION_AVISO_MS);
+        return () => window.clearTimeout(temporizador);
+    }, [publicado]);
 
     const [busqueda, setBusqueda] = useState("");
     const [idCategoria, setIdCategoria] = useState<number | undefined>();
@@ -82,6 +105,19 @@ function FarmerInventoryPage() {
 
     return (
         <FarmerLayout seccion="inventario" busqueda={busqueda} onBuscar={cambiarBusqueda}>
+            {publicado && (
+                <div className="fh-notice" role="status">
+                    <CheckCircle2 size={22} aria-hidden="true" />
+                    <p>
+                        <strong>«{publicado}»</strong> se publicó correctamente. Ya aparece en tu inventario y
+                        en el catálogo.
+                    </p>
+                    <button type="button" onClick={() => setPublicado(undefined)} aria-label="Cerrar aviso">
+                        <X size={20} aria-hidden="true" />
+                    </button>
+                </div>
+            )}
+
             <h2 className="fh-subtitle">Categorias</h2>
             <CategoryCards seleccionada={idCategoria} onSeleccionar={cambiarCategoria} />
 

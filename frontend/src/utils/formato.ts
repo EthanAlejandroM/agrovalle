@@ -34,6 +34,16 @@ export function nombreUnidad(unidad: string): string {
     return NOMBRES[unidad as UnidadMedida] ?? unidad;
 }
 
+/**
+ * Nombre y tipo juntos, como en el diseño: "Maíz" + "dulce" => "Maíz dulce".
+ * Si el nombre ya incluye el tipo ("Tomate chonto" + "chonto"), no se repite.
+ */
+export function nombreConTipo(nombre: string, tipoProducto?: string): string {
+    const tipo = tipoProducto?.trim();
+    if (!tipo || nombre.toLocaleLowerCase("es").includes(tipo.toLocaleLowerCase("es"))) return nombre;
+    return `${nombre} ${tipo}`;
+}
+
 /** 4500 => "$4.500" (pesos colombianos). */
 export function formatearPrecio(valor: number): string {
     return `$${valor.toLocaleString("es-CO", { maximumFractionDigits: 2 })}`;

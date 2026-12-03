@@ -28,7 +28,19 @@ spring:
     hibernate:
       naming:
         physical-strategy: com.agrovalle.config.QuotedAwareNamingStrategy
-      
+
+  # Subida de imágenes de productos (T-02.15): máximo 5 MB por archivo.
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
+
+server:
+  tomcat:
+    # Tomcat lee hasta 10 MB de un archivo rechazado para poder responder 413
+    # en lugar de cortar la conexión.
+    max-swallow-size: 10MB
+
 jwt:
   secret: ${JWT_SECRET}
   expiration-ms: 3600000
@@ -39,3 +51,10 @@ agrovalle:
     tamano-tanda: 50
     intervalo-vencimiento-ms: 60000
     job-habilitado: true
+  # Supabase Storage para las imágenes de productos (T-02.15 y T-02.16).
+  # Las variables se configuran solo en Render. Si faltan, la aplicación
+  # arranca igual y solo la subida de imágenes responde 503.
+  almacenamiento:
+    url: ${SUPABASE_URL:}
+    clave-servicio: ${SUPABASE_SERVICE_KEY:}
+    bucket: ${SUPABASE_BUCKET:productos}
