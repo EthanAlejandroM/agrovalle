@@ -189,10 +189,10 @@
     align-items: center;
     min-height: 50px;
     padding: 0 14px;
-    border: 1px solid var(--pf-ink);
+    border: 1px solid #9ea69b;
     border-radius: 6px;
-    background: var(--pf-field);
-    color: var(--pf-muted);
+    background: #ebebe7;       /* Gris claro del diseño: se nota que no se puede editar */
+    color: var(--pf-ink);      /* Misma letra que los demás campos */
     font-size: 1rem;
     cursor: default;
     user-select: none;
@@ -236,6 +236,18 @@
 }
 
 .pf .pf-image__button:hover { background: var(--pf-red-dark); }
+
+/* En la edición también es un <button> (junto a la imagen actual). */
+.pf .pf-image__actions .pf-image__button {
+    min-height: 50px;
+    padding: 0 24px;
+    border: 0;
+    border-radius: 14px;
+    background: var(--pf-red);
+    color: #fff;
+    font-weight: 400;
+}
+.pf .pf-image__actions .pf-image__button:hover { background: var(--pf-red-dark); }
 
 .pf-image--error .pf-image__button { box-shadow: 0 0 0 3px rgb(188 71 73 / 0.35); }
 
@@ -326,10 +338,185 @@
 
 .pf-btn:disabled { cursor: progress; opacity: 0.75; }
 
+/* ----- Edición: imagen como en el diseño ----- */
+/* El selector de imagen «se abre» sobre la cuadrícula (display: contents): el botón «Editar
+   imagen del producto» y la ayuda quedan bajo el precio, a la izquierda, y la imagen grande a la
+   derecha, al lado del precio y del botón. */
+
+.pf-grid--editar .pf-grid__image,
+.pf-grid--editar .pf-image,
+.pf-grid--editar .pf-image__preview { display: contents; }
+
+/* Filas: nombre/categoría, tipo/unidad, precio, botón, ayuda. La última es flexible: la altura de
+   la imagen que sobra va solo ahí, y el precio, el botón y la ayuda quedan juntos arriba. */
+.pf-grid--editar { grid-template-rows: auto auto auto auto 1fr; }
+
+.pf-grid--editar .pf-image__preview img {
+    grid-column: 2;
+    grid-row: 3 / span 3;
+    align-self: start;
+    width: 100%;
+    max-width: 420px;
+    aspect-ratio: 6 / 5;
+    border: 0;
+    border-radius: 10px;
+}
+
+.pf-grid--editar .pf-image__actions {
+    grid-column: 1;
+    grid-row: 4;
+    align-self: start;
+}
+
+.pf-grid--editar .pf-image__info {
+    grid-column: 1;
+    grid-row: 5;
+    align-self: start;
+    margin-top: -8px;           /* pegado al botón */
+}
+
+.pf-image__info { display: grid; gap: 6px; }
+
+/* ----- Edición: avisos y estados de la página ----- */
+
+.pf-success {
+    margin: 18px 0 0;
+    padding: 12px 16px;
+    border-left: 4px solid var(--pf-bar);
+    border-radius: 8px;
+    background: #e8f1e1;
+    color: var(--pf-ink);
+    font-weight: 600;
+}
+
+.pf-loading,
+.pf-empty {
+    margin: 24px 0 0;
+    color: var(--pf-muted);
+    font-weight: 600;
+}
+
+.pf-state-box {
+    display: grid;
+    justify-items: start;
+    gap: 16px;
+    margin: 28px 0 0;
+    font-size: 1.1rem;
+    font-weight: 600;
+}
+
+.pf-state-box p { margin: 0; }
+
+/* Dato fijo con ícono (ubicación del lote). */
+.pf-readonly--icono { gap: 10px; }
+.pf-readonly--icono > svg { flex: none; color: var(--pf-ink); }
+.pf-readonly > span { overflow-wrap: anywhere; }
+
+/* ----- Edición: registro de lotes (filas que se despliegan) ----- */
+
+.pf-lots {
+    margin: clamp(14px, 2vw, 22px) clamp(0px, 1.6vw, 20px) 0;
+}
+
+.pf-lots__head,
+.pf-lot__row {
+    display: grid;
+    grid-template-columns: 70px minmax(0, 1.2fr) minmax(0, 1.4fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+}
+
+.pf-lots__head {
+    color: var(--pf-ink);
+    font-size: clamp(1rem, 1.3vw, 1.15rem);
+    font-weight: 700;
+}
+
+.pf-lot {
+    border-top: 1px solid rgb(56 102 65 / 0.35);
+}
+
+.pf-lot:last-child { border-bottom: 1px solid rgb(56 102 65 / 0.35); }
+
+.pf-lot__row {
+    width: 100%;
+    border: 0;
+    background: transparent;
+    color: var(--pf-ink);
+    font-size: 1rem;
+    text-align: left;
+    cursor: pointer;
+}
+
+.pf-lot__row:hover,
+.pf-lot.is-open .pf-lot__row { background: rgb(106 153 75 / 0.12); }
+
+.pf-lot__row > span:last-child {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.pf-lot__code { font-weight: 600; overflow-wrap: anywhere; }
+
+.pf-lot__chevron { flex: none; transition: transform 0.2s ease; }
+.pf-lot.is-open .pf-lot__chevron { transform: rotate(180deg); }
+
+.pf-state {
+    padding: 3px 12px;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 700;
+}
+
+.pf-state--disponible { background: #e3eee2; color: var(--pf-ink); }
+/* Agotado en rojo, para distinguirlo de un vistazo. */
+.pf-state--agotado { background: var(--pf-red); color: #fff; }
+
+.pf-lot__panel {
+    padding: 4px clamp(8px, 1.6vw, 20px) clamp(18px, 2.2vw, 26px);
+    background: rgb(106 153 75 / 0.06);
+}
+
+.pf-lot__hint {
+    margin: 12px 0 0;
+    font-size: 0.95rem;
+    line-height: 1.4;
+}
+
+.pf-grid--lote { padding-left: 0; padding-right: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+    .pf-lot__chevron { transition: none; }
+}
+
 /* ----- Celular ----- */
 
 @media (max-width: 699px) {
     .pf-grid { grid-template-columns: minmax(0, 1fr); }
     .pf-actions .pf-btn { flex: 1 1 140px; }
     .pf-header { padding-right: 16px; }
+
+    /* En celular la fila del lote muestra código, fecha y estado en dos líneas. */
+    /* Edición: en una sola columna la imagen va después del precio, y luego el botón. */
+    .pf-grid--editar { grid-template-rows: none; }
+    .pf-grid--editar .pf-image__preview img,
+    .pf-grid--editar .pf-image__actions,
+    .pf-grid--editar .pf-image__info {
+        grid-column: 1;
+        grid-row: auto;
+    }
+
+    .pf-lots__head { display: none; }
+    .pf-lot__row {
+        grid-template-columns: 36px minmax(0, 1fr) auto;
+        grid-template-areas: "id codigo estado" "id fecha estado";
+        row-gap: 2px;
+    }
+    .pf-lot__row > span:nth-child(1) { grid-area: id; }
+    .pf-lot__row > span:nth-child(2) { grid-area: codigo; }
+    .pf-lot__row > span:nth-child(3) { grid-area: fecha; font-size: 0.9rem; }
+    .pf-lot__row > span:nth-child(4) { grid-area: estado; }
 }

@@ -18,8 +18,9 @@ interface ImagePickerProps {
 
 /**
  * Selector de la imagen del producto con vista previa. Solo elige el archivo: la subida a
- * Supabase Storage (POST /productos/imagenes) se hace al publicar, para no dejar imágenes
- * huérfanas si la persona cancela.
+ * Supabase Storage (POST /productos/imagenes) se hace al publicar o al guardar, para no dejar
+ * imágenes huérfanas si la persona cancela. En la edición muestra la imagen actual (`urlActual`)
+ * con el botón «Editar imagen del producto».
  */
 function ImagePicker({ id, archivo, urlActual, onCambiar, campoRef, error, deshabilitado }: ImagePickerProps) {
     const inputRef = useRef<HTMLInputElement>(null);
@@ -66,18 +67,30 @@ function ImagePicker({ id, archivo, urlActual, onCambiar, campoRef, error, desha
                         <img src={urlActual} alt="Imagen actual del producto" />
                     )}
                     <div className="pf-image__actions">
-                        <button type="button" onClick={elegir} disabled={deshabilitado}>
-                            <RefreshCw size={16} aria-hidden="true" />
-                            Cambiar
-                        </button>
-                        {archivo && (
+                        {archivo ? (
+                            <>
+                                <button type="button" onClick={elegir} disabled={deshabilitado}>
+                                    <RefreshCw size={16} aria-hidden="true" />
+                                    Cambiar
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={() => onCambiar(undefined)}
+                                    disabled={deshabilitado}
+                                >
+                                    <Trash2 size={16} aria-hidden="true" />
+                                    {urlActual ? "Dejar la imagen actual" : "Quitar"}
+                                </button>
+                            </>
+                        ) : (
+                            // Edición: el producto ya tiene imagen; botón rojo del diseño.
                             <button
                                 type="button"
-                                onClick={() => onCambiar(undefined)}
+                                className="pf-image__button"
+                                onClick={elegir}
                                 disabled={deshabilitado}
                             >
-                                <Trash2 size={16} aria-hidden="true" />
-                                Quitar
+                                Editar imagen del producto
                             </button>
                         )}
                     </div>
@@ -88,10 +101,12 @@ function ImagePicker({ id, archivo, urlActual, onCambiar, campoRef, error, desha
                 </label>
             )}
 
-            <p id={`${id}-ayuda`} className="pf-help">JPG, PNG o WEBP de máximo 5 MB.</p>
-            {error && (
-                <p id={`${id}-error`} className="field-error" role="alert">{error}</p>
-            )}
+            <div className="pf-image__info">
+                <p id={`${id}-ayuda`} className="pf-help">JPG, PNG o WEBP de máximo 5 MB.</p>
+                {error && (
+                    <p id={`${id}-error`} className="field-error" role="alert">{error}</p>
+                )}
+            </div>
         </div>
     );
 }

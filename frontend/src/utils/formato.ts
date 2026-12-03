@@ -44,6 +44,21 @@ export function nombreConTipo(nombre: string, tipoProducto?: string): string {
     return `${nombre} ${tipo}`;
 }
 
+const MESES = [
+    "enero", "febrero", "marzo", "abril", "mayo", "junio",
+    "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre",
+];
+
+/**
+ * "2026-11-15" => "15 de noviembre del 2026" (como en el diseño). Se arma a mano para no pasar
+ * por Date, que movería el día según la zona horaria.
+ */
+export function formatearFechaLarga(fecha: string): string {
+    const [anio, mes, dia] = fecha.split("-").map(Number);
+    if (!anio || !mes || !dia || mes > 12) return fecha;
+    return `${dia} de ${MESES[mes - 1]} del ${anio}`;
+}
+
 /** 4500 => "$4.500" (pesos colombianos). */
 export function formatearPrecio(valor: number): string {
     return `$${valor.toLocaleString("es-CO", { maximumFractionDigits: 2 })}`;

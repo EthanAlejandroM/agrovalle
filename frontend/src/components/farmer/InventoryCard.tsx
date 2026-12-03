@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { Sprout } from "lucide-react";
 
 import type { ProductoInventario } from "../../types/inventario";
@@ -9,8 +10,7 @@ import { formatearCantidad, formatearPrecio, nombreConTipo, simboloUnidad } from
  * nombre y precio, stock y unidad, y botón "Editar".
  *
  * - Un producto sin stock (cantidad 0) muestra la etiqueta "Agotado" en lugar del stock.
- * - "Editar" queda deshabilitado con el aviso "Próximamente" hasta tener el diseño de la
- *   pantalla de edición (el backend ya permite editar con los PATCH de producto y lote).
+ * - "Editar" abre la página «Editar producto publicado» (T-13.25).
  */
 function InventoryCard({ producto }: { producto: ProductoInventario }) {
     const [imagenRota, setImagenRota] = useState(false);
@@ -50,15 +50,13 @@ function InventoryCard({ producto }: { producto: ProductoInventario }) {
                     <span className="fh-inv__unit">c/{unidad}</span>
                 </div>
 
-                <button
-                    type="button"
+                <Link
+                    to={`/inventario/${producto.idProducto}/editar`}
                     className="fh-inv__edit"
-                    disabled
-                    title="Próximamente: editar el producto"
-                    aria-label={`Editar ${nombre} (próximamente)`}
+                    aria-label={`Editar ${nombre}`}
                 >
                     Editar
-                </button>
+                </Link>
             </div>
         </article>
     );
