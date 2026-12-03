@@ -33,6 +33,14 @@ public interface LoteProduccionRepository extends JpaRepository<LoteProduccion, 
         .collect(Collectors.toMap(StockProducto::getIdProducto, StockProducto::getTotal));
   }
 
+  /** Todos los lotes de un producto, del más antiguo al más reciente (T-13.24). */
+  @Query("""
+      select l from LoteProduccion l
+      where l.producto.idProducto = :idProducto
+      order by l.idLote
+      """)
+  List<LoteProduccion> lotesDelProducto(@Param("idProducto") Integer idProducto);
+
   // ---- HU-19: consultas con bloqueo pesimista (SELECT ... FOR UPDATE) ----
   // Siempre se ordenan por Id_lote para que dos pedidos que toquen los mismos
   // lotes los bloqueen en el mismo orden y no se produzca un deadlock. El orden

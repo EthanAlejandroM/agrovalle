@@ -742,6 +742,8 @@ a.fh-nav__link { text-decoration: none; cursor: pointer; }
 .fh-inv.is-agotado .fh-card__img { filter: grayscale(0.6); opacity: 0.75; }
 
 .fh-inv__edit {
+    display: grid;
+    place-items: center;
     width: 100%;
     min-height: 36px;
     margin-top: auto;
@@ -756,10 +758,8 @@ a.fh-nav__link { text-decoration: none; cursor: pointer; }
 }
 
 .fh-inv__row + .fh-inv__edit { margin-top: 10px; }
-.fh-inv__edit:hover:not(:disabled) { background: var(--fh-red-dark); }
-
-/* "Editar" queda deshabilitado hasta tener la pantalla de edición */
-.fh-inv__edit:disabled { opacity: 0.55; cursor: not-allowed; }
+.fh-inv__edit:hover { background: var(--fh-red-dark); }
+.fh-inv__edit:focus-visible { outline: 3px solid var(--fh-ink); outline-offset: 2px; }
 
 /* Mientras llega una página nueva se atenúa la actual */
 .fh-grid.is-updating { opacity: 0.55; transition: opacity 0.2s ease; }

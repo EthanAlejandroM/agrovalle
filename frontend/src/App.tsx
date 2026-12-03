@@ -6,6 +6,7 @@ import LoginPage from "./pages/auth/LoginPage";
 import SignupPage from "./pages/auth/SignupPage";
 import FarmerHomePage from "./pages/farmer/FarmerHomePage";
 import FarmerInventoryPage from "./pages/farmer/FarmerInventoryPage";
+import EditProductPage from "./pages/farmer/EditProductPage";
 import ProductDetailPage from "./pages/farmer/ProductDetailPage";
 import PublishProductPage from "./pages/farmer/PublishProductPage";
 import { getSession } from "./utils/session";
@@ -39,6 +40,8 @@ function App() {
                     element={<Private><SoloAgricultor><FarmerInventoryPage /></SoloAgricultor></Private>} />
                 <Route path="/inventario/publicar"
                     element={<Private><SoloAgricultor><PublishProductPage /></SoloAgricultor></Private>} />
+                <Route path="/inventario/:idProducto/editar"
+                    element={<Private><SoloAgricultor><EditProductPage /></SoloAgricultor></Private>} />
                 <Route path="/productos/:idProducto" element={<Private><ProductDetailPage /></Private>} />
                 <Route path="*" element={<Navigate to="/login" replace />} />
             </Routes>
