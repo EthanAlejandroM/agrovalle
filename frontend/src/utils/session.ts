@@ -18,6 +18,8 @@ export function clearToken(): void {
 export interface Session {
     correo: string;
     rol: string;
+    /** Id del usuario (claim "id"). Lo pide POST /productos como agricultorId. */
+    id?: number;
     /** Solo viene si el backend incluye el claim "nombre" en el token. */
     nombre?: string;
 }
@@ -34,6 +36,7 @@ export function getSession(): Session | null {
         );
         const payload = JSON.parse(json) as {
             sub: string;
+            id?: number;
             role: string;
             nombre?: string;
             exp?: number;
@@ -43,7 +46,7 @@ export function getSession(): Session | null {
             clearToken();
             return null;
         }
-        return { correo: payload.sub, rol: payload.role, nombre: payload.nombre };
+        return { correo: payload.sub, rol: payload.role, id: payload.id, nombre: payload.nombre };
     } catch {
         clearToken();
         return null;

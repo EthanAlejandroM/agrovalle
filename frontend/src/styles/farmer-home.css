@@ -391,6 +391,37 @@ a.fh-nav__link { text-decoration: none; cursor: pointer; }
 }
 
 /* "Categorias" encima de las tarjetas de categoría (inventario) */
+/* Aviso de éxito (por ejemplo, «producto publicado» en el inventario) */
+.fh-notice {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 18px 0 0;
+    padding: 12px 12px 12px 16px;
+    border-left: 4px solid var(--fh-green);
+    border-radius: 12px;
+    background: #e8f1e1;
+    color: var(--fh-ink);
+}
+
+.fh-notice > svg { flex: none; color: var(--fh-green); }
+.fh-notice p { flex: 1; margin: 0; line-height: 1.35; overflow-wrap: anywhere; }
+
+.fh-notice button {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--fh-ink);
+}
+
+.fh-notice button:hover { background: rgb(56 102 65 / 0.1); }
+
 .fh-subtitle {
     margin: 18px 0 12px;
     font-size: 1.4rem;

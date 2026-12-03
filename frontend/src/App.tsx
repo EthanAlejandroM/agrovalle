@@ -7,6 +7,7 @@ import SignupPage from "./pages/auth/SignupPage";
 import FarmerHomePage from "./pages/farmer/FarmerHomePage";
 import FarmerInventoryPage from "./pages/farmer/FarmerInventoryPage";
 import ProductDetailPage from "./pages/farmer/ProductDetailPage";
+import PublishProductPage from "./pages/farmer/PublishProductPage";
 import { getSession } from "./utils/session";
 
 // Solo deja pasar con un token vigente.
@@ -22,10 +23,9 @@ function Inicio() {
     return getSession()?.rol === "AGRICULTOR" ? <FarmerHomePage /> : <HomePage />;
 }
 
-// Solo el agricultor tiene inventario; cualquier otro rol vuelve al inicio.
-function Inventario() {
-    return getSession()?.rol === "AGRICULTOR" ? <FarmerInventoryPage /> : <Navigate to="/inicio" replace />;
-}
+// Solo el agricultor tiene inventario y publica productos; cualquier otro rol vuelve al inicio.
+const SoloAgricultor = ({ children }: { children: ReactNode }) =>
+    getSession()?.rol === "AGRICULTOR" ? children : <Navigate to="/inicio" replace />;
 
 function App() {
     return (
@@ -35,7 +35,10 @@ function App() {
                 <Route path="/login" element={<Public><LoginPage /></Public>} />
                 <Route path="/signup" element={<Public><SignupPage /></Public>} />
                 <Route path="/inicio" element={<Private><Inicio /></Private>} />
-                <Route path="/inventario" element={<Private><Inventario /></Private>} />
+                <Route path="/inventario"
+                    element={<Private><SoloAgricultor><FarmerInventoryPage /></SoloAgricultor></Private>} />
+                <Route path="/inventario/publicar"
+                    element={<Private><SoloAgricultor><PublishProductPage /></SoloAgricultor></Private>} />
                 <Route path="/productos/:idProducto" element={<Private><ProductDetailPage /></Private>} />
                 <Route path="*" element={<Navigate to="/login" replace />} />
             </Routes>

@@ -1,0 +1,335 @@
+/* =========================================
+    FORMULARIO DE PRODUCTO - AGROVALLE CONNECT
+    (diseño «Formulario de publicación de productos»)
+========================================= */
+
+.pf {
+    --pf-ink: #386641;        /* Títulos, texto y bordes de los campos */
+    --pf-bar: #6a994b;        /* Barra del título */
+    --pf-muted: #8fa894;      /* Ayudas y textos de solo lectura */
+    --pf-red: #bc4749;        /* Botones principales, asteriscos y errores */
+    --pf-red-dark: #a53d3f;
+    --pf-green-btn: #5b8a5c;  /* Botón Cancelar */
+    --pf-green-btn-dark: #4a7550;
+    --pf-bg: #fcf6ea;         /* Fondo de la pantalla */
+    --pf-field: #fffdf8;      /* Fondo de los campos */
+
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding-bottom: 48px;
+    background: var(--pf-bg);
+    color: var(--pf-ink);
+    font-family: "Poppins", sans-serif;
+}
+
+.pf-visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* ----- Encabezado: barra verde con el título en blanco y logo a la derecha ----- */
+
+.pf-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    padding: clamp(16px, 3vw, 40px) clamp(16px, 4vw, 64px) 0 0;
+}
+
+.pf-title {
+    flex: 0 1 1000px;
+    margin: clamp(12px, 2vw, 14px) 0 0;
+    padding: clamp(12px, 1.4vw, 18px) clamp(20px, 3vw, 40px) clamp(12px, 1.4vw, 18px)
+        clamp(16px, 4vw, 56px);
+    border-radius: 0 20px 20px 0;
+    background: var(--pf-bar);
+    color: #fff;
+    font-size: clamp(1.3rem, 2.2vw, 1.75rem);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.2;
+}
+
+.pf-logo {
+    flex: none;
+    width: clamp(70px, 7vw, 100px);
+    height: auto;
+}
+
+.pf-main {
+    max-width: 1060px;
+    padding: 0 clamp(16px, 3vw, 40px) 0 clamp(16px, 6vw, 86px);
+}
+
+.pf-subtitle {
+    margin: clamp(14px, 2.4vw, 28px) 0 0;
+    font-size: clamp(1rem, 1.4vw, 1.2rem);
+}
+
+/* ----- Aviso de error general ----- */
+
+.pf-notice {
+    margin: 18px 0 0;
+    padding: 12px 16px;
+    border-left: 4px solid var(--pf-red);
+    border-radius: 8px;
+    background: #fbe9e7;
+    color: #8a2f2a;
+    font-weight: 600;
+}
+
+/* ----- Secciones ----- */
+
+.pf-section {
+    min-width: 0;
+    margin: clamp(18px, 2.4vw, 26px) 0 0;
+    padding: 0;
+    border: 0;
+}
+
+.pf-section__title {
+    display: block;
+    width: 100%;
+    margin: 0;
+    padding: 0 0 12px;
+    border-bottom: 1px solid var(--pf-ink);
+    color: var(--pf-ink);
+    font-size: clamp(1.35rem, 2.1vw, 1.75rem);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+}
+
+.pf-required {
+    color: var(--pf-red);
+    font-weight: 600;
+}
+
+.pf-section__title .pf-required { font-size: 1.15em; }
+
+.pf-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(14px, 1.8vw, 22px) clamp(20px, 6vw, 80px);
+    padding: clamp(16px, 2.2vw, 26px) clamp(0px, 1.6vw, 20px) 0;
+}
+
+/* ----- Campos: blancos con borde verde ----- */
+
+.pf .form-group {
+    display: grid;
+    align-content: start;
+    gap: 8px;
+}
+
+.pf .form-group > label,
+.pf .pf-label {
+    color: var(--pf-ink);
+    font-size: clamp(1rem, 1.3vw, 1.15rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+}
+
+.pf input:not([type="file"]),
+.pf select {
+    width: 100%;
+    min-height: 50px;
+    padding: 0 14px;
+    border: 1px solid var(--pf-ink);
+    border-radius: 6px;
+    background: var(--pf-field);
+    color: var(--pf-ink);
+    font-size: 1rem;
+}
+
+.pf input::placeholder { color: #a9b5a5; }
+
+/* Mientras no se elige una opción, la lista se ve como un placeholder. */
+.pf select:has(option[value=""]:checked) { color: #a9b5a5; }
+.pf select option { color: var(--pf-ink); }
+
+.pf input:focus-visible,
+.pf select:focus-visible,
+.pf button:focus-visible,
+.pf-image__button:focus-within {
+    outline: 3px solid var(--pf-ink);
+    outline-offset: 2px;
+}
+
+.pf .form-group--error input,
+.pf .form-group--error select {
+    border-color: var(--pf-red);
+    box-shadow: 0 0 0 1px var(--pf-red);
+}
+
+.pf .field-error {
+    margin: 0;
+    color: var(--pf-red);
+    font-size: 0.88rem;
+    font-weight: 600;
+}
+
+.pf-help {
+    margin: 0;
+    color: var(--pf-muted);
+    font-size: 0.85rem;
+}
+
+/* Código y estado del lote: los asigna el backend. Se ven como campo, pero no lo son:
+   no reciben foco, no muestran el cursor de escritura y el texto no se puede seleccionar. */
+.pf-readonly {
+    display: flex;
+    align-items: center;
+    min-height: 50px;
+    padding: 0 14px;
+    border: 1px solid var(--pf-ink);
+    border-radius: 6px;
+    background: var(--pf-field);
+    color: var(--pf-muted);
+    font-size: 1rem;
+    cursor: default;
+    user-select: none;
+}
+
+/* Campo con ícono a la izquierda (ubicación del lote). */
+.pf-input-icon { position: relative; }
+
+.pf-input-icon > svg {
+    position: absolute;
+    top: 50%;
+    left: 14px;
+    color: var(--pf-ink);
+    transform: translateY(-50%);
+    pointer-events: none;
+}
+
+.pf .pf-input-icon > input { padding-left: 44px; }
+
+.pf fieldset:disabled input,
+.pf fieldset:disabled select { opacity: 0.7; }
+
+/* ----- Imagen ----- */
+
+.pf-grid__image { align-self: end; }
+
+.pf-image { display: grid; gap: 8px; justify-items: start; }
+
+/* Es un <label>: «.pf» le gana a «.form-group label» de auth.css, que lo pintaba de verde. */
+.pf .pf-image__button {
+    display: inline-flex;
+    align-items: center;
+    min-height: 50px;
+    padding: 0 24px;
+    border-radius: 14px;
+    background: var(--pf-red);
+    color: #fff;
+    font-size: clamp(1rem, 1.3vw, 1.15rem);
+    font-weight: 400;
+    cursor: pointer;
+}
+
+.pf .pf-image__button:hover { background: var(--pf-red-dark); }
+
+.pf-image--error .pf-image__button { box-shadow: 0 0 0 3px rgb(188 71 73 / 0.35); }
+
+.pf-image__preview {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px;
+}
+
+.pf-image__preview img {
+    width: min(200px, 100%);
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border: 1px solid var(--pf-ink);
+    border-radius: 8px;
+    background: #ebe4d2;
+}
+
+.pf-image__actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.pf-image__actions button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 38px;
+    padding: 0 14px;
+    border: 1px solid var(--pf-ink);
+    border-radius: 8px;
+    background: var(--pf-field);
+    color: var(--pf-ink);
+    font-weight: 600;
+}
+
+.pf-image__actions button:hover { background: #eef3ec; }
+
+/* ----- Nota y botones ----- */
+
+.pf-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    max-width: 1000px;
+    margin: clamp(24px, 3vw, 34px) 0 0;
+    padding-top: clamp(18px, 2.4vw, 26px);
+    border-top: 1px solid var(--pf-ink);
+    font-size: clamp(0.98rem, 1.35vw, 1.15rem);
+    line-height: 1.4;
+}
+
+.pf-note > svg {
+    flex: none;
+    margin: 0 0 0 clamp(0px, 1.6vw, 20px);
+    color: #fff;
+    fill: var(--pf-red);
+}
+
+.pf-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: clamp(16px, 4vw, 56px);
+    margin: clamp(26px, 3.4vw, 40px) 0 0 clamp(0px, 1.6vw, 20px);
+}
+
+.pf-btn {
+    min-width: 160px;
+    min-height: 54px;
+    padding: 0 30px;
+    border: 0;
+    border-radius: 10px;
+    color: #fff;
+    font-size: clamp(1.1rem, 1.5vw, 1.3rem);
+}
+
+.pf-btn--primary {
+    background: var(--pf-red);
+    font-weight: 700;
+}
+
+.pf-btn--primary:hover:not(:disabled) { background: var(--pf-red-dark); }
+
+.pf-btn--secondary {
+    background: var(--pf-green-btn);
+    font-weight: 500;
+}
+
+.pf-btn--secondary:hover:not(:disabled) { background: var(--pf-green-btn-dark); }
+
+.pf-btn:disabled { cursor: progress; opacity: 0.75; }
+
+/* ----- Celular ----- */
+
+@media (max-width: 699px) {
+    .pf-grid { grid-template-columns: minmax(0, 1fr); }
+    .pf-actions .pf-btn { flex: 1 1 140px; }
+    .pf-header { padding-right: 16px; }
+}
