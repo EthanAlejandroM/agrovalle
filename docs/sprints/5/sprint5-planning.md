@@ -282,6 +282,9 @@ Estas observaciones se escribieron en el planning del Sprint 4 y pasaron a este 
 5. **Job de vencimiento** (T-07.9, pendiente de HU-19) **y bloqueo por entregas fallidas** (T-07.10).
 6. **Pruebas nuevas** (T-07.15 a T-07.17).
 
+> [!NOTE]
+> **Release 1.4.0 (3 de diciembre de 2026).** El equipo decidió publicar en producción lo terminado hasta ahora en lugar de esperar al final del sprint: publicar y editar producto (fase 1), inicio del comprador y carrito (parte de la fase 2). «Datos y confirmación de pedido» (T-19.19 a T-19.21) y los pedidos del agricultor (fase 3) siguen pendientes para una siguiente release; mientras tanto, «Continuar pedido» del carrito se muestra con «Próximamente».
+
 **Frontend pendiente (sección 3), en fases y con la aprobación del equipo antes de pasar a la siguiente:**
 
 1. **Fase 1, agricultor:** publicar producto (T-02.11 a T-02.17) y luego editar producto y lotes (T-13.24 a T-13.29).
