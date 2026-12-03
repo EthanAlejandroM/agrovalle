@@ -2,31 +2,53 @@ import type { CSSProperties, Ref } from "react";
 import { Link } from "react-router-dom";
 import { ChevronLeft, LogOut, Settings } from "lucide-react";
 
+export type Rol = "AGRICULTOR" | "COMPRADOR";
+
 export type SeccionAgricultor = "inicio" | "inventario" | "estadisticas" | "ofertas" | "pedidos";
+export type SeccionComprador = "inicio" | "carrito" | "ofertas" | "mis-pedidos";
+export type Seccion = SeccionAgricultor | SeccionComprador;
 
 interface NavItem {
-    id: SeccionAgricultor;
+    id: Seccion;
     texto: string;
     icono: string;
-    /** Página a la que lleva; sin ruta, la opción todavía no navega. */
+    /** Página a la que lleva; sin ruta, la opción se muestra con «Próximamente» y no navega. */
     ruta?: string;
 }
 
-// Inicio e Inventario ya tienen página; el resto de opciones todavía no navega.
-const ITEMS: NavItem[] = [
-    { id: "inicio", texto: "Inicio", icono: "home.svg", ruta: "/inicio" },
-    { id: "inventario", texto: "Inventario", icono: "box.svg", ruta: "/inventario" },
-    { id: "estadisticas", texto: "Estadísticas", icono: "stadistics.svg" },
-    { id: "ofertas", texto: "Ofertas", icono: "offer.svg" },
-    { id: "pedidos", texto: "Pedidos", icono: "transport.svg" },
-];
+/** Opciones del menú de cada rol, en el orden del diseño. */
+const MENU: Record<Rol, NavItem[]> = {
+    AGRICULTOR: [
+        { id: "inicio", texto: "Inicio", icono: "home.svg", ruta: "/inicio" },
+        { id: "inventario", texto: "Inventario", icono: "box.svg", ruta: "/inventario" },
+        { id: "estadisticas", texto: "Estadísticas", icono: "stadistics.svg" },
+        { id: "ofertas", texto: "Ofertas", icono: "offer.svg" },
+        { id: "pedidos", texto: "Pedidos", icono: "transport.svg" },
+    ],
+    // «Mi carrito» se conecta con su página en HU-18; Ofertas y Mis pedidos, en otro sprint (O-17).
+    COMPRADOR: [
+        { id: "inicio", texto: "Inicio", icono: "home.svg", ruta: "/inicio" },
+        { id: "carrito", texto: "Mi carrito", icono: "cart.svg" },
+        { id: "ofertas", texto: "Ofertas", icono: "offer.svg" },
+        { id: "mis-pedidos", texto: "Mis pedidos", icono: "transport.svg" },
+    ],
+};
+
+const TEXTO_ROL: Record<Rol, string> = { AGRICULTOR: "Agricultor", COMPRADOR: "Comprador" };
+
+/** Foto de perfil por defecto de cada rol (la base de datos no guarda foto de perfil). */
+const FOTO_ROL: Record<Rol, string> = {
+    AGRICULTOR: "/assets/profile/agricultor-default.webp",
+    COMPRADOR: "/assets/profile/comprador-default.jpg",
+};
 
 interface FarmerSidebarProps {
     abierto: boolean;
     /** Sección resaltada en el menú. */
-    seccion: SeccionAgricultor;
+    seccion: Seccion;
     nombre: string;
-    rol: string;
+    /** Decide las opciones del menú y el texto bajo el nombre. */
+    rol: Rol;
     onOcultar: () => void;
     onCerrarSesion: () => void;
     ocultarRef?: Ref<HTMLButtonElement>;
@@ -62,7 +84,7 @@ function FarmerSidebar({ abierto, seccion, nombre, rol, onOcultar, onCerrarSesio
 
             <nav aria-label="Secciones">
                 <ul className="fh-nav">
-                    {ITEMS.map((item) => {
+                    {MENU[rol].map((item) => {
                         const activo = item.id === seccion;
                         const clase = `fh-nav__link${activo ? " is-active" : ""}`;
                         // El SVG se usa como máscara y toma el color del texto del enlace:
@@ -89,8 +111,11 @@ function FarmerSidebar({ abierto, seccion, nombre, rol, onOcultar, onCerrarSesio
                                         {contenido}
                                     </Link>
                                 ) : (
-                                    <button type="button" className={clase}>
+                                    // Sin página todavía (O-17): deshabilitada, no navega y avisa «Próximamente».
+                                    <button type="button" className={`${clase} is-soon`} aria-disabled="true"
+                                        data-proximamente="dentro">
                                         {contenido}
+                                        <span className="visually-hidden"> (próximamente)</span>
                                     </button>
                                 )}
                             </li>
@@ -102,7 +127,7 @@ function FarmerSidebar({ abierto, seccion, nombre, rol, onOcultar, onCerrarSesio
             <div className="fh-sidebar__foot">
                 <div className="fh-profile">
                     <img
-                        src="/assets/profile/agricultor-default.webp"
+                        src={FOTO_ROL[rol]}
                         alt=""
                         className="fh-profile__photo"
                         width={52}
@@ -110,14 +135,16 @@ function FarmerSidebar({ abierto, seccion, nombre, rol, onOcultar, onCerrarSesio
                     />
                     <div className="fh-profile__text">
                         <strong className="fh-profile__name">{nombre}</strong>
-                        <span className="fh-profile__role">{rol}</span>
+                        <span className="fh-profile__role">{TEXTO_ROL[rol]}</span>
                     </div>
                 </div>
 
-                {/* Configuraciones todavía no tiene página */}
-                <button type="button" className="fh-foot-link">
+                {/* Configuraciones todavía no tiene página (O-17) */}
+                <button type="button" className="fh-foot-link is-soon" aria-disabled="true"
+                    data-proximamente="dentro">
                     <Settings size={22} aria-hidden="true" />
                     <span>Configuraciones</span>
+                    <span className="visually-hidden"> (próximamente)</span>
                 </button>
                 <button type="button" className="fh-foot-link" onClick={onCerrarSesion}>
                     <LogOut size={22} aria-hidden="true" />

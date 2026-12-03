@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 
-import HomePage from "./pages/HomePage";
 import LoginPage from "./pages/auth/LoginPage";
 import SignupPage from "./pages/auth/SignupPage";
+import BuyerHomePage from "./pages/buyer/BuyerHomePage";
 import FarmerHomePage from "./pages/farmer/FarmerHomePage";
 import FarmerInventoryPage from "./pages/farmer/FarmerInventoryPage";
 import EditProductPage from "./pages/farmer/EditProductPage";
@@ -19,9 +19,9 @@ const Private = ({ children }: { children: ReactNode }) =>
 const Public = ({ children }: { children: ReactNode }) =>
     getSession() ? <Navigate to="/inicio" replace /> : children;
 
-// El inicio depende del rol: agricultores ven su panel, compradores la pantalla provisional.
+// El inicio depende del rol: el agricultor ve su panel y el comprador el catálogo para comprar.
 function Inicio() {
-    return getSession()?.rol === "AGRICULTOR" ? <FarmerHomePage /> : <HomePage />;
+    return getSession()?.rol === "AGRICULTOR" ? <FarmerHomePage /> : <BuyerHomePage />;
 }
 
 // Solo el agricultor tiene inventario y publica productos; cualquier otro rol vuelve al inicio.

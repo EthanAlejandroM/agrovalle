@@ -19,6 +19,8 @@ interface CatalogFiltersProps {
     onOrden: (valor: OrdenCatalogo) => void;
     hayFiltros: boolean;
     onLimpiar: () => void;
+    /** El filtro «Fechas de cosecha» es del diseño del agricultor; el comprador no lo tiene. */
+    conFechasCosecha?: boolean;
 }
 
 /**
@@ -28,7 +30,9 @@ interface CatalogFiltersProps {
  * "Fechas de cosecha" está en el diseño, pero el backend todavía no filtra por fecha de cosecha
  * (queda para un sprint de backend). Por eso se muestra deshabilitado con el aviso "Próximamente".
  */
-function CatalogFilters({ municipio = "", onMunicipio, orden, onOrden, hayFiltros, onLimpiar }: CatalogFiltersProps) {
+function CatalogFilters({
+    municipio = "", onMunicipio, orden, onOrden, hayFiltros, onLimpiar, conFechasCosecha = true,
+}: CatalogFiltersProps) {
     const conMunicipio = onMunicipio !== undefined;
     // Municipio y orden se despliegan al pulsar "Filtros:"; empiezan ocultos.
     const [abierto, setAbierto] = useState(false);
@@ -37,22 +41,24 @@ function CatalogFilters({ municipio = "", onMunicipio, orden, onOrden, hayFiltro
 
     return (
         <div className="fh-filters">
-            <div className="fh-filters__group" role="group" aria-labelledby="fh-fechas-label"
-                aria-describedby="fh-fechas-aviso">
-                <span id="fh-fechas-label" className="fh-filters__label">Fechas de cosecha:</span>
-                <div className="fh-daterange is-disabled" title="Próximamente: filtro por fecha de cosecha">
-                    <label className="fh-date">
-                        <CalendarDays size={22} aria-hidden="true" />
-                        <input type="date" disabled aria-label="Cosecha desde" />
-                    </label>
-                    <span className="fh-daterange__sep" aria-hidden="true">a</span>
-                    <label className="fh-date">
-                        <CalendarDays size={22} aria-hidden="true" />
-                        <input type="date" disabled aria-label="Cosecha hasta" />
-                    </label>
+            {conFechasCosecha && (
+                <div className="fh-filters__group" role="group" aria-labelledby="fh-fechas-label"
+                    aria-describedby="fh-fechas-aviso">
+                    <span id="fh-fechas-label" className="fh-filters__label">Fechas de cosecha:</span>
+                    <div className="fh-daterange is-disabled" title="Próximamente: filtro por fecha de cosecha">
+                        <label className="fh-date">
+                            <CalendarDays size={22} aria-hidden="true" />
+                            <input type="date" disabled aria-label="Cosecha desde" />
+                        </label>
+                        <span className="fh-daterange__sep" aria-hidden="true">a</span>
+                        <label className="fh-date">
+                            <CalendarDays size={22} aria-hidden="true" />
+                            <input type="date" disabled aria-label="Cosecha hasta" />
+                        </label>
+                    </div>
+                    <span id="fh-fechas-aviso" className="fh-soon">Próximamente</span>
                 </div>
-                <span id="fh-fechas-aviso" className="fh-soon">Próximamente</span>
-            </div>
+            )}
 
             <div className="fh-filters__group">
                 <button

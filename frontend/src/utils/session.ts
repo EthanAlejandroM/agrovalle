@@ -52,3 +52,13 @@ export function getSession(): Session | null {
         return null;
     }
 }
+
+/**
+ * Nombre para mostrar: el del token si existe; si no, la parte del correo antes de la @ con la
+ * primera letra en mayúscula ("juliana.silva@..." => "Juliana.silva").
+ */
+export function nombreVisible(session: Session | null): string {
+    if (session?.nombre) return session.nombre;
+    const local = session?.correo.split("@")[0] ?? "";
+    return local ? local.charAt(0).toUpperCase() + local.slice(1) : "";
+}
