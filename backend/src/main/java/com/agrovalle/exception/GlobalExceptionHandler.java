@@ -11,6 +11,8 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.multipart.support.MissingServletRequestPartException;
 
 import java.util.List;
 
@@ -340,6 +342,47 @@ public class GlobalExceptionHandler {
             + "Consulte el stock actualizado e intente de nuevo.");
 
     return ResponseEntity.status(HttpStatus.CONFLICT).body(error);
+  }
+
+  @ExceptionHandler(ImagenInvalidaException.class)
+  public ResponseEntity<ApiError> manejarImagenInvalida(ImagenInvalidaException ex) {
+    ApiError error = ApiError.of(
+        HttpStatus.BAD_REQUEST, "IMAGEN_INVALIDA", ex.getMessage());
+
+    return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
+  }
+
+  /** Falta el campo {@code imagen} en la subida (T-02.15). */
+  @ExceptionHandler(MissingServletRequestPartException.class)
+  public ResponseEntity<ApiError> manejarArchivoFaltante(MissingServletRequestPartException ex) {
+    ApiError error = ApiError.of(
+        HttpStatus.BAD_REQUEST,
+        "IMAGEN_INVALIDA",
+        "Debe adjuntar el archivo en el campo '" + ex.getRequestPartName() + "'.");
+
+    return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
+  }
+
+  /** El archivo supera {@code spring.servlet.multipart.max-file-size} (5 MB). */
+  @ExceptionHandler(MaxUploadSizeExceededException.class)
+  public ResponseEntity<ApiError> manejarArchivoDemasiadoGrande(
+      MaxUploadSizeExceededException ex) {
+    ApiError error = ApiError.of(
+        HttpStatus.PAYLOAD_TOO_LARGE,
+        "IMAGEN_DEMASIADO_GRANDE",
+        "La imagen no puede superar 5 MB.");
+
+    return ResponseEntity.status(HttpStatus.PAYLOAD_TOO_LARGE).body(error);
+  }
+
+  /** Supabase Storage no está configurado o no respondió; el resto de la API sigue funcionando. */
+  @ExceptionHandler(AlmacenamientoNoDisponibleException.class)
+  public ResponseEntity<ApiError> manejarAlmacenamientoNoDisponible(
+      AlmacenamientoNoDisponibleException ex) {
+    ApiError error = ApiError.of(
+        HttpStatus.SERVICE_UNAVAILABLE, "ALMACENAMIENTO_NO_DISPONIBLE", ex.getMessage());
+
+    return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(error);
   }
 
   /** Parámetro de la URL con tipo incorrecto (por ejemplo, un id no numérico). */
