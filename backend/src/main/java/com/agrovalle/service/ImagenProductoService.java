@@ -14,16 +14,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.multipart.MultipartFile;
 
-/**
- * Sube la imagen de un producto a Supabase Storage y devuelve su URL pública
- * (T-02.15, decisión O-15 del Sprint 5). La URL se guarda después en la
- * columna {@code producto.imagen} al publicar o editar el producto, así que no
- * cambia la base de datos.
- */
+/** Valida la imagen de un producto y la sube a Supabase Storage. */
 @Service
 public class ImagenProductoService {
 
-  /** 5 MB; coincide con {@code spring.servlet.multipart.max-file-size}. */
+  /** Igual que spring.servlet.multipart.max-file-size. */
   public static final long TAMANO_MAXIMO_BYTES = 5L * 1024 * 1024;
 
   private final UsuarioRepository usuarioRepository;
@@ -36,13 +31,6 @@ public class ImagenProductoService {
     this.almacenamiento = almacenamiento;
   }
 
-  /**
-   * Valida y sube la imagen.
-   *
-   * @param archivo           archivo recibido en el campo {@code imagen}
-   * @param correoAutenticado correo (subject del token) de quien la sube
-   * @return URL pública de la imagen
-   */
   public String subir(MultipartFile archivo, String correoAutenticado) {
     Usuario agricultor = usuarioRepository.findByCorreo(correoAutenticado)
         .orElseThrow(() -> new AgricultorNoEncontradoException(
@@ -56,8 +44,6 @@ public class ImagenProductoService {
     if (archivo == null || archivo.isEmpty()) {
       throw new ImagenInvalidaException("Debe adjuntar una imagen.");
     }
-    // Spring ya corta los archivos más grandes; esto cubre un cambio en esa
-    // configuración.
     if (archivo.getSize() > TAMANO_MAXIMO_BYTES) {
       throw new MaxUploadSizeExceededException(TAMANO_MAXIMO_BYTES);
     }

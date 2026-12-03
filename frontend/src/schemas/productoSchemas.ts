@@ -2,14 +2,13 @@ import { z } from "zod";
 
 import { UNIDADES_MEDIDA } from "../constants/unidades";
 
-/** Máximo que guardan las columnas numeric(10,2) de precio y cantidades. */
+/** Máximo de las columnas numeric(10,2). */
 const MAXIMO_NUMERICO = 100_000_000;
 
-/** Igual que el backend (T-02.15). */
 export const TAMANO_MAXIMO_IMAGEN = 5 * 1024 * 1024;
 export const TIPOS_IMAGEN = ["image/jpeg", "image/png", "image/webp"];
 
-/** Fecha de hoy en la zona horaria de la persona, como "AAAA-MM-DD" (formato de <input type="date">). */
+/** Hoy en la zona horaria local, como "AAAA-MM-DD". */
 export function hoyLocal(): string {
     const ahora = new Date();
     const mes = String(ahora.getMonth() + 1).padStart(2, "0");
@@ -17,7 +16,6 @@ export function hoyLocal(): string {
     return `${ahora.getFullYear()}-${mes}-${dia}`;
 }
 
-/** Número mayor que 0 con máximo 2 decimales; acepta coma o punto decimal. */
 const numeroPositivo = (obligatorio: string) =>
     z
         .string()
@@ -31,10 +29,7 @@ const numeroPositivo = (obligatorio: string) =>
 const texto = (obligatorio: string, maximo: number) =>
     z.string().trim().min(1, obligatorio).max(maximo, `Máximo ${maximo} caracteres`);
 
-/**
- * Formulario «Publicar nuevo producto» (T-02.12): las mismas reglas de POST /api/v1/productos,
- * para que el agricultor no envíe datos que el backend va a rechazar.
- */
+/** Mismas reglas de POST /api/v1/productos. */
 export const publicarProductoSchema = z
     .object({
         nombre: texto("El nombre del producto es obligatorio", 100),
@@ -57,7 +52,6 @@ export const publicarProductoSchema = z
         fechaCosecha: z
             .string()
             .min(1, "La fecha de cosecha es obligatoria")
-            // "AAAA-MM-DD" se compara bien como texto.
             .refine((fecha) => fecha <= hoyLocal(), "La fecha de cosecha no puede ser posterior a hoy"),
 
         cantidadProducida: numeroPositivo("La cantidad producida es obligatoria"),
@@ -78,11 +72,7 @@ export const publicarProductoSchema = z
 export type PublicarProductoInput = z.input<typeof publicarProductoSchema>;
 export type PublicarProductoOutput = z.output<typeof publicarProductoSchema>;
 
-/**
- * Formulario «Editar producto publicado» (T-13.26 y T-13.28). Del producto solo se editan el
- * precio y la imagen (opcional: si no se elige otra, queda la actual). Los campos del lote abierto
- * se validan aparte con `validarLote`, porque sus reglas dependen del estado del lote.
- */
+/** Del producto solo se editan precio e imagen; el lote abierto se valida con `validarLote`. */
 export const editarProductoSchema = z.object({
     precio: numeroPositivo("El precio es obligatorio"),
     imagen: z
@@ -104,26 +94,19 @@ export interface ErrorLote {
     mensaje: string;
 }
 
-/** Lo que se envía en PATCH /productos/{id}/lotes/{idLote}, o null si el lote no cambió. */
 export interface CambiosLote {
     cantidadDisponible?: number;
     cantidadProducida?: number;
     fechaCosecha?: string;
 }
 
-/** "12,5" o "12.5" => 12.5. Solo dígitos, coma o punto decimal y máximo 2 decimales; si no, null. */
 function leerCantidad(texto: string): number | null {
     const limpio = texto.trim();
     if (!/^\d+([.,]\d{1,2})?$/.test(limpio)) return null;
     return Number(limpio.replace(",", "."));
 }
 
-/**
- * Valida el lote abierto con las mismas reglas del backend y arma lo que cambió:
- * - DISPONIBLE: solo la cantidad disponible (acepta 0; no puede superar la producida).
- * - AGOTADO: cantidad disponible obligatoria y mayor que 0, cantidad producida mayor que 0 y
- *   fecha de cosecha no posterior a hoy; la disponible no puede superar la producida.
- */
+/** Valida el lote abierto con las reglas del backend según su estado y devuelve lo que cambió. */
 export function validarLote(
     lote: { estado: "DISPONIBLE" | "AGOTADO"; cantidadProducida: number; cantidadDisponible: number; fechaCosecha: string },
     valores: { loteDisponible: string; loteProducida: string; loteFecha: string }
@@ -143,7 +126,7 @@ export function validarLote(
         return { errores, cambios: { cantidadDisponible: disponible! } };
     }
 
-    // AGOTADO: reabastecer. La cantidad disponible empieza vacía; sin escribir nada, el lote no cambia.
+    // Lote AGOTADO: sin cantidad disponible escrita, no hay cambios.
     const producida = leerCantidad(valores.loteProducida);
     const nadaCambio =
         valores.loteDisponible.trim() === "" &&

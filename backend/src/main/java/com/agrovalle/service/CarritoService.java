@@ -289,6 +289,7 @@ public class CarritoService {
       items.add(new CarritoRespuesta.ItemCarrito(
           producto.getIdProducto(),
           producto.getNombre(),
+          producto.getTipoProducto(),
           producto.getImagen(),
           producto.getUnidadMedida().name(),
           producto.getPrecio(),

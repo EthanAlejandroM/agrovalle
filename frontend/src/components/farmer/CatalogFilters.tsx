@@ -12,31 +12,22 @@ const ORDENES: { valor: OrdenCatalogo; texto: string }[] = [
 ];
 
 interface CatalogFiltersProps {
-    /** Sin municipio (por ejemplo, en el inventario, donde todos los productos son del agricultor). */
+    /** Sin municipio en el inventario: todos los productos son del agricultor. */
     municipio?: string;
     onMunicipio?: (valor: string) => void;
     orden: OrdenCatalogo;
     onOrden: (valor: OrdenCatalogo) => void;
     hayFiltros: boolean;
     onLimpiar: () => void;
-    /** El filtro «Fechas de cosecha» es del diseño del agricultor; el comprador no lo tiene. */
     conFechasCosecha?: boolean;
 }
 
-/**
- * Filtros que soportan el catálogo y el inventario además de categoría y texto: municipio
- * (solo si se recibe `onMunicipio`) y orden.
- *
- * "Fechas de cosecha" está en el diseño, pero el backend todavía no filtra por fecha de cosecha
- * (queda para un sprint de backend). Por eso se muestra deshabilitado con el aviso "Próximamente".
- */
+/** Municipio y orden. «Fechas de cosecha» se muestra con «Próximamente»: el backend aún no filtra por fecha. */
 function CatalogFilters({
     municipio = "", onMunicipio, orden, onOrden, hayFiltros, onLimpiar, conFechasCosecha = true,
 }: CatalogFiltersProps) {
     const conMunicipio = onMunicipio !== undefined;
-    // Municipio y orden se despliegan al pulsar "Filtros:"; empiezan ocultos.
     const [abierto, setAbierto] = useState(false);
-    // Con el recuadro cerrado, el botón indica cuántos de estos filtros están en uso.
     const activos = (municipio ? 1 : 0) + (orden !== ORDENES[0].valor ? 1 : 0);
 
     return (
@@ -83,7 +74,7 @@ function CatalogFilters({
                             <label className="fh-field">
                                 <MapPin size={20} aria-hidden="true" />
                                 <span className="visually-hidden">Municipio</span>
-                                {/* Lista cerrada: el backend compara el nombre exacto y el registro guarda estos mismos nombres. */}
+                                {/* Lista cerrada: el backend compara el nombre exacto del municipio. */}
                                 <select value={municipio} onChange={(e) => onMunicipio(e.target.value)}>
                                     <option value="">Todos los municipios</option>
                                     {MUNICIPIOS_VALLE.map((m) => <option key={m} value={m}>{m}</option>)}

@@ -2,23 +2,19 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { ShoppingCart, Sprout, Star } from "lucide-react";
 
+import { useAgregarAlCarrito } from "../../hooks/useAgregarAlCarrito";
 import type { ProductoCatalogo } from "../../types/catalogo";
 import { formatearPrecio, nombreConTipo, simboloUnidad } from "../../utils/formato";
 
 /**
- * Tarjeta de un producto en el inicio del comprador, según el diseño: imagen, precio por unidad y
- * nombre; debajo, la calificación y el botón para agregar al carrito.
- *
- * - La tarjeta abre el detalle del producto: el enlace está en el nombre y se extiende a toda la
- *   tarjeta (CSS), así el botón del carrito puede ir encima sin anidar un botón dentro de un enlace.
- * - Sin backend todavía (O-17): la calificación son 5 estrellas grises con «Próximamente».
- * - El botón del carrito se conecta con POST /api/v1/carrito/items en HU-18 (T-18.14); mientras
- *   tanto se muestra con «Próximamente».
+ * Tarjeta del inicio del comprador. El enlace del nombre cubre toda la tarjeta (CSS) para que
+ * el botón del carrito no quede anidado dentro de un enlace.
  */
 function BuyerProductCard({ producto }: { producto: ProductoCatalogo }) {
     const [imagenRota, setImagenRota] = useState(false);
     const unidad = simboloUnidad(producto.unidadMedida);
     const nombre = nombreConTipo(producto.nombre, producto.tipoProducto);
+    const { agregar, agregando } = useAgregarAlCarrito();
 
     return (
         <article className="fh-card fh-buy">
@@ -61,10 +57,11 @@ function BuyerProductCard({ producto }: { producto: ProductoCatalogo }) {
 
                     <button
                         type="button"
-                        className="fh-buy__cart is-soon"
-                        aria-disabled="true"
-                        data-proximamente="arriba"
-                        aria-label={`Agregar ${nombre} al carrito (próximamente)`}
+                        className="fh-buy__cart"
+                        onClick={() => agregar(producto.idProducto, 1, nombre)}
+                        disabled={agregando}
+                        aria-label={`Agregar ${nombre} al carrito`}
+                        title="Agregar al carrito"
                     >
                         <ShoppingCart size={26} aria-hidden="true" />
                         <span className="fh-buy__plus" aria-hidden="true">+</span>

@@ -1,0 +1,54 @@
+/* Avisos breves (por ejemplo, «Agregado al carrito»), abajo y al centro de la pantalla. */
+
+.avisos {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    z-index: 60;
+    display: grid;
+    gap: 8px;
+    width: min(440px, calc(100vw - 32px));
+    transform: translateX(-50%);
+    pointer-events: none;
+}
+
+.aviso {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 10px 10px 14px;
+    border-radius: 12px;
+    background: #2f4f34;
+    color: #fff;
+    box-shadow: 0 6px 18px rgb(0 0 0 / 0.25);
+    font-family: "Poppins", sans-serif;
+    font-size: 0.95rem;
+    pointer-events: auto;
+    animation: aviso-entrar 0.18s ease-out;
+}
+
+.aviso--error { background: #a53d3f; }
+.aviso > svg { flex: none; }
+.aviso p { flex: 1; margin: 0; line-height: 1.35; }
+
+.aviso button {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+}
+
+.aviso button:hover { background: rgb(255 255 255 / 0.15); }
+
+@keyframes aviso-entrar { from { opacity: 0; transform: translateY(8px); } }
+
+@media (prefers-reduced-motion: reduce) {
+    .aviso { animation: none; }
+}

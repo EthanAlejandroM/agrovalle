@@ -5,28 +5,20 @@ import { TIPOS_IMAGEN } from "../../schemas/productoSchemas";
 
 interface ImagePickerProps {
     id: string;
-    /** Archivo elegido; todavía no se ha subido. */
     archivo?: File;
-    /** Imagen que ya tiene el producto (edición); se muestra mientras no se elija otra. */
+    /** Imagen actual del producto (edición). */
     urlActual?: string;
     onCambiar: (archivo: File | undefined) => void;
-    /** Ref del formulario (React Hook Form) para enfocar el campo cuando tiene un error. */
     campoRef?: (elemento: HTMLInputElement | null) => void;
     error?: string;
     deshabilitado?: boolean;
 }
 
-/**
- * Selector de la imagen del producto con vista previa. Solo elige el archivo: la subida a
- * Supabase Storage (POST /productos/imagenes) se hace al publicar o al guardar, para no dejar
- * imágenes huérfanas si la persona cancela. En la edición muestra la imagen actual (`urlActual`)
- * con el botón «Editar imagen del producto».
- */
+/** Selector de imagen con vista previa. La subida se hace al publicar o guardar, no al elegir. */
 function ImagePicker({ id, archivo, urlActual, onCambiar, campoRef, error, deshabilitado }: ImagePickerProps) {
     const inputRef = useRef<HTMLInputElement>(null);
     const vistaPreviaRef = useRef<HTMLImageElement>(null);
 
-    // La vista previa usa una URL temporal del archivo, que se libera al cambiarlo o al salir.
     useEffect(() => {
         if (!archivo || !vistaPreviaRef.current) return;
         const url = URL.createObjectURL(archivo);
@@ -53,7 +45,7 @@ function ImagePicker({ id, archivo, urlActual, onCambiar, campoRef, error, desha
                 aria-describedby={error ? `${id}-error` : `${id}-ayuda`}
                 onChange={(e) => {
                     const elegido = e.target.files?.[0];
-                    // Se limpia para que volver a elegir el mismo archivo dispare onChange.
+                    // Permite volver a elegir el mismo archivo.
                     e.target.value = "";
                     if (elegido) onCambiar(elegido);
                 }}
@@ -83,7 +75,6 @@ function ImagePicker({ id, archivo, urlActual, onCambiar, campoRef, error, desha
                                 </button>
                             </>
                         ) : (
-                            // Edición: el producto ya tiene imagen; botón rojo del diseño.
                             <button
                                 type="button"
                                 className="pf-image__button"

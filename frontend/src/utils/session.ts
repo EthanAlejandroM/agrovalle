@@ -18,9 +18,7 @@ export function clearToken(): void {
 export interface Session {
     correo: string;
     rol: string;
-    /** Id del usuario (claim "id"). Lo pide POST /productos como agricultorId. */
     id?: number;
-    /** Solo viene si el backend incluye el claim "nombre" en el token. */
     nombre?: string;
 }
 
@@ -53,10 +51,7 @@ export function getSession(): Session | null {
     }
 }
 
-/**
- * Nombre para mostrar: el del token si existe; si no, la parte del correo antes de la @ con la
- * primera letra en mayúscula ("juliana.silva@..." => "Juliana.silva").
- */
+/** Nombre del token o, si no viene, la parte del correo antes de la @. */
 export function nombreVisible(session: Session | null): string {
     if (session?.nombre) return session.nombre;
     const local = session?.correo.split("@")[0] ?? "";

@@ -12,14 +12,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
-/**
- * Subida de la imagen de un producto (T-02.15, complemento de HU-02).
- *
- * <p>{@code POST /api/v1/productos/imagenes} recibe {@code multipart/form-data}
- * con el archivo en el campo {@code imagen} (JPG, PNG o WEBP, máximo 5 MB) y
- * responde {@code 201} con la URL pública. El frontend envía después esa URL en
- * el campo {@code imagen} al publicar o editar el producto.
- */
+/** Subida de la imagen de un producto: multipart con el campo «imagen»; responde 201 con la URL. */
 @RestController
 @RequestMapping("/api/v1/productos/imagenes")
 public class ImagenProductoController {

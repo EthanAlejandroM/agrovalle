@@ -1,11 +1,4 @@
-/**
- * Categorías que se muestran en el inicio, en el orden del diseño de Canva.
- *
- * `idCategoria` debe coincidir con el "Id_categoria" de la tabla categoria_producto,
- * porque el catálogo filtra por ese id (GET /api/v1/catalogo?idCategoria=...).
- * Si un id no existe, el backend responde 404 CATEGORIA_NO_ENCONTRADA y el inicio
- * lo informa sin romperse.
- */
+/** En el orden del diseño. `idCategoria` debe coincidir con categoria_producto."Id_categoria". */
 export const CATEGORIAS = [
     { idCategoria: 3, texto: "Legumbres y cereales", imagen: "legumbres-cereales.webp" }, // Legumbres y Granos
     { idCategoria: 6, texto: "Café y Cacao", imagen: "cafe-cacao.webp" }, // Café, Cacao y Té

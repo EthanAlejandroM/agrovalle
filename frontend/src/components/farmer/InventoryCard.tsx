@@ -5,13 +5,7 @@ import { Sprout } from "lucide-react";
 import type { ProductoInventario } from "../../types/inventario";
 import { formatearCantidad, formatearPrecio, nombreConTipo, simboloUnidad } from "../../utils/formato";
 
-/**
- * Tarjeta de un producto del inventario del agricultor, según el diseño de Canva:
- * nombre y precio, stock y unidad, y botón "Editar".
- *
- * - Un producto sin stock (cantidad 0) muestra la etiqueta "Agotado" en lugar del stock.
- * - "Editar" abre la página «Editar producto publicado» (T-13.25).
- */
+/** Tarjeta del inventario: sin stock muestra «Agotado». */
 function InventoryCard({ producto }: { producto: ProductoInventario }) {
     const [imagenRota, setImagenRota] = useState(false);
     const unidad = simboloUnidad(producto.unidadMedida);

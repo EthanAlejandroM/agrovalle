@@ -96,14 +96,7 @@ public class InventarioService {
     return PaginaRespuesta.de(pagina, contenido);
   }
 
-  /**
-   * Un producto del agricultor con todos sus lotes y el estado de cada uno
-   * (T-13.24). Primero se valida la existencia (404) y luego la propiedad
-   * (403), igual que al editar el producto.
-   *
-   * @param idProducto        producto a consultar
-   * @param correoAutenticado correo del token validado
-   */
+  /** Producto del agricultor con sus lotes: primero 404 si no existe y luego 403 si es de otro. */
   @Transactional(readOnly = true)
   public ProductoInventarioDetalleRespuesta detalle(Integer idProducto, String correoAutenticado) {
     Usuario agricultor = agricultorAutenticado(correoAutenticado);
@@ -148,7 +141,6 @@ public class InventarioService {
         respuestaLotes);
   }
 
-  /** Usuario del token, que debe ser agricultor (el rol se lee de la base de datos). */
   private Usuario agricultorAutenticado(String correoAutenticado) {
     Usuario agricultor = usuarioRepository.findByCorreo(correoAutenticado)
         .orElseThrow(() -> new AgricultorNoEncontradoException(
@@ -161,11 +153,7 @@ public class InventarioService {
     return agricultor;
   }
 
-  /**
-   * Estado actual de cada lote: su último registro de trazabilidad, leído para
-   * todos los lotes en una sola consulta. Un lote sin trazabilidad (datos
-   * antiguos) toma el estado de su stock, igual que al actualizar el lote.
-   */
+  /** Estado de cada lote; sin trazabilidad (datos antiguos), sale de su stock. */
   private Map<Integer, EstadoLote> estadosActuales(List<LoteProduccion> lotes) {
     Map<Integer, EstadoLote> estados = new HashMap<>();
     if (lotes.isEmpty()) {
@@ -173,7 +161,6 @@ public class InventarioService {
     }
 
     List<Integer> ids = lotes.stream().map(LoteProduccion::getIdLote).toList();
-    // Viene del más reciente al más antiguo: el primero de cada lote gana.
     for (EstadoTrazabilidad registro : estadoTrazabilidadRepository.historialDeLotes(ids)) {
       estados.putIfAbsent(registro.getLote().getIdLote(), registro.getEstadoLote());
     }

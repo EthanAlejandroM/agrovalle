@@ -16,11 +16,7 @@ public interface EstadoTrazabilidadRepository extends JpaRepository<EstadoTrazab
   Optional<EstadoTrazabilidad> findFirstByLoteOrderByFechaHoraDescIdEstadoTrazabilidadDesc(
       LoteProduccion lote);
 
-  /**
-   * Historial de varios lotes en una sola consulta (sin N+1), del registro más
-   * reciente al más antiguo; el primero de cada lote es su estado actual
-   * (T-13.24). Mismo orden que la consulta de un solo lote.
-   */
+  /** Historial de varios lotes en una consulta, del más reciente al más antiguo. */
   @Query("""
       select e from EstadoTrazabilidad e
       where e.lote.idLote in :idsLotes

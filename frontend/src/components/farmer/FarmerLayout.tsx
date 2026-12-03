@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 
+import { carritoStore, useCarrito } from "../../store/carritoStore";
 import { clearToken, getSession, nombreVisible } from "../../utils/session";
+import Avisos from "../common/Avisos";
 import FarmerSidebar, { type Rol, type Seccion } from "./FarmerSidebar";
 import FarmerTopBar from "./FarmerTopBar";
 import PublishFab from "./PublishFab";
@@ -10,26 +12,24 @@ import "../../styles/farmer-home.css";
 const ANCHO_ESCRITORIO = "(min-width: 900px)";
 
 interface FarmerLayoutProps {
-    /** Sección del menú que queda resaltada. */
     seccion: Seccion;
-    /** Texto de la barra de búsqueda superior. */
-    busqueda: string;
-    onBuscar: (valor: string) => void;
-    /** Saludo en la barra superior (inicio del comprador). */
+    /** Sin `onBuscar` no se muestra el buscador. */
+    busqueda?: string;
+    onBuscar?: (valor: string) => void;
     saludo?: string;
     children: ReactNode;
 }
 
-/**
- * Estructura común de las páginas del agricultor y del comprador (inicio, inventario...): menú
- * lateral según el rol de la sesión, barra superior con búsqueda y, solo para el agricultor, el
- * botón flotante "Publicar nuevo producto".
- * En escritorio el menú empieza abierto; en celular es un panel que se cierra con Escape.
- */
+/** Menú lateral según el rol, barra superior y, para el agricultor, el botón «Publicar». */
 function FarmerLayout({ seccion, busqueda, onBuscar, saludo, children }: FarmerLayoutProps) {
     const navigate = useNavigate();
     const session = getSession();
     const rol: Rol = session?.rol === "COMPRADOR" ? "COMPRADOR" : "AGRICULTOR";
+    const { carrito } = useCarrito();
+
+    useEffect(() => {
+        if (rol === "COMPRADOR") carritoStore.cargar({ siHaceFalta: true });
+    }, [rol]);
 
     const [menuAbierto, setMenuAbierto] = useState(() => window.matchMedia(ANCHO_ESCRITORIO).matches);
 
@@ -44,7 +44,6 @@ function FarmerLayout({ seccion, busqueda, onBuscar, saludo, children }: FarmerL
         (menuAbierto ? ocultarRef : mostrarRef).current?.focus();
     }, [menuAbierto]);
 
-    // Al cruzar el punto de corte, el menú se ajusta al tipo de pantalla.
     useEffect(() => {
         const consulta = window.matchMedia(ANCHO_ESCRITORIO);
         const alCambiar = (e: MediaQueryListEvent) => setMenuAbierto(e.matches);
@@ -52,7 +51,6 @@ function FarmerLayout({ seccion, busqueda, onBuscar, saludo, children }: FarmerL
         return () => consulta.removeEventListener("change", alCambiar);
     }, []);
 
-    // En celular el menú es un panel: Escape lo cierra.
     useEffect(() => {
         if (!menuAbierto) return;
         const alPulsar = (e: KeyboardEvent) => {
@@ -72,6 +70,7 @@ function FarmerLayout({ seccion, busqueda, onBuscar, saludo, children }: FarmerL
 
     const cerrarSesion = () => {
         clearToken();
+        carritoStore.limpiar();
         navigate("/login", { replace: true });
     };
 
@@ -85,6 +84,7 @@ function FarmerLayout({ seccion, busqueda, onBuscar, saludo, children }: FarmerL
                 onOcultar={() => cambiarMenu(false)}
                 onCerrarSesion={cerrarSesion}
                 ocultarRef={ocultarRef}
+                productosCarrito={carrito?.items.length ?? 0}
             />
             {menuAbierto && (
                 <div className="fh-backdrop" onClick={() => cambiarMenu(false)} aria-hidden="true" />
@@ -103,6 +103,7 @@ function FarmerLayout({ seccion, busqueda, onBuscar, saludo, children }: FarmerL
             </main>
 
             {rol === "AGRICULTOR" && <PublishFab />}
+            <Avisos />
         </div>
     );
 }

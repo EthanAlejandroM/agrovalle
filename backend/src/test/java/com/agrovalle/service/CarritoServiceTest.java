@@ -100,6 +100,7 @@ class CarritoServiceTest {
     Producto producto = new Producto();
     producto.setIdProducto(id);
     producto.setNombre(nombre);
+    producto.setTipoProducto("Tipo " + nombre);
     producto.setImagen("https://ejemplo.com/" + id + ".jpg");
     producto.setUnidadMedida(unidad);
     producto.setPrecio(new BigDecimal(precio));
@@ -199,6 +200,8 @@ class CarritoServiceTest {
       assertEquals(1, respuesta.items().size());
       assertDecimal("2.00", respuesta.items().get(0).cantidad());
       assertDecimal("4000.00", respuesta.subtotal());
+      // La interfaz muestra el nombre con el tipo del producto («Maíz dulce»).
+      assertEquals("Tipo " + tomate.getNombre(), respuesta.items().get(0).tipoProducto());
     }
 
     @Test
